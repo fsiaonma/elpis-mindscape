@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './presentation'
 import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { ArrowRight, BookHeart, Cloud, ChevronDown, LockKeyhole, Waves } from 'lucide-vue-next'
 import Composer from './Composer.vue'
@@ -23,13 +24,19 @@ const invitations = [
 const picked = shallowRef<(typeof invitations)[number]>()
 // Once the visitor changes a suggestion, it belongs to them. Never replace their own draft.
 watch(draft, (value) => {
-  if (value !== picked.value?.line) picked.value = undefined
+  if (value !== tr(picked.value?.line)) picked.value = undefined
 })
+watch(
+  () => tr(picked.value?.line),
+  (next, before) => {
+    if (picked.value && draft.value === before) draft.value = next
+  },
+)
 const canChoose = computed(() => !draft.value || !!picked.value)
 function pick(item: (typeof invitations)[number]) {
   if (!canChoose.value) return
   picked.value = picked.value === item ? undefined : item
-  draft.value = picked.value?.line ?? ''
+  draft.value = tr(picked.value?.line)
 }
 </script>
 
@@ -42,17 +49,17 @@ function pick(item: (typeof invitations)[number]) {
   >
     <div class="morning" aria-live="polite">
       <h1 id="helloTitle">
-        {{ still ? '在这里，歇一会儿' : returning ? '欢迎回来，慢慢说' : '来，坐一会儿吧' }}
+        {{ tr(still ? '在这里，歇一会儿' : returning ? '欢迎回来，慢慢说' : '来，坐一会儿吧') }}
       </h1>
-      <p>{{ still ? '轻点湖面，看看水纹。' : picked?.hint || '想说就说，安静待着也可以。' }}</p>
+      <p>{{ tr(still ? '轻点湖面，看看水纹。' : picked?.hint || '想说就说，安静待着也可以。') }}</p>
     </div>
     <WaterRipples />
     <div class="jetty">
       <button v-if="still" ref="resumeButton" class="backToInk" @click="togglePause">
-        {{ draft ? '接着写' : '想聊聊了' }}<ArrowRight />
+        {{ tr(draft ? '接着写' : '想聊聊了') }}<ArrowRight />
       </button>
       <template v-else>
-        <div class="firstWords" v-if="canChoose" role="group" aria-label="选一句作为草稿">
+        <div class="firstWords" v-if="canChoose" role="group" :aria-label="tr('选一句作为草稿')">
           <button
             v-for="(item, i) in invitations"
             :key="item.label"
@@ -96,7 +103,7 @@ function pick(item: (typeof invitations)[number]) {
                 stroke-linecap="round"
               />
             </svg>
-            {{ item.label }}
+            {{ tr(item.label) }}
           </button>
         </div>
         <Composer
@@ -112,17 +119,19 @@ function pick(item: (typeof invitations)[number]) {
         />
       </template>
       <div v-show="!still" class="shoreActions">
-        <button v-if="!draft && returning && !remote" @click="emit('notes')"><BookHeart />接着上次聊</button>
-        <button v-else-if="!draft" @click="emit('guide')">带我开始<ArrowRight /></button>
-        <button ref="pauseButton" @click="togglePause"><Waves />静一会儿</button>
+        <button v-if="!draft && returning && !remote" @click="emit('notes')">
+          <BookHeart />{{ tr('接着上次聊') }}
+        </button>
+        <button v-else-if="!draft" @click="emit('guide')">{{ tr('带我开始') }}<ArrowRight /></button>
+        <button ref="pauseButton" @click="togglePause"><Waves />{{ tr('静一会儿') }}</button>
       </div>
     </div>
   </section>
   <footer class="shoreLine coastPrivacy">
-    <button v-if="!still" aria-label="对话设置" aria-haspopup="dialog" @click="emit('settings')">
-      <Cloud v-if="remote" /><LockKeyhole v-else />{{ remote ? '智谱云端' : '仅本机' }}<ChevronDown />
+    <button v-if="!still" :aria-label="tr('对话设置')" aria-haspopup="dialog" @click="emit('settings')">
+      <Cloud v-if="remote" /><LockKeyhole v-else />{{ tr(remote ? '智谱云端' : '仅本机') }}<ChevronDown />
     </button>
-    <span>{{ remote && !still ? '本次发送会包含近期对话' : '心屿是 AI，不能替代专业诊疗' }}</span>
+    <span>{{ tr(remote && !still ? '本次发送会包含近期对话' : '心屿是 AI，不能替代专业诊疗') }}</span>
     <span v-if="draft.length > 280 && !still">{{ draft.length }}/360</span>
   </footer>
 </template>

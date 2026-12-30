@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr } from './presentation'
 import { onUnmounted, ref } from 'vue'
 
 const waves = ref<{ id: number; x: number; y: number }[]>([])
@@ -25,7 +26,7 @@ onUnmounted(() => timeouts.forEach((timer) => window.clearTimeout(timer)))
 </script>
 
 <template>
-  <button class="water" type="button" aria-label="轻点湖面，泛起涟漪" @click="ripple">
+  <button class="water" type="button" :aria-label="tr('轻点湖面，泛起涟漪')" @click="ripple">
     <span
       v-for="wave in waves"
       :key="wave.id"

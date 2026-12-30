@@ -1,4 +1,4 @@
-// Build the public site without installing the app, model or any server dependencies.
+// Only allowlisted site files and the compiled youth frontend may enter Pages.
 const fs = require('node:fs')
 const { join } = require('node:path')
 const root = join(__dirname, '..')
@@ -15,9 +15,6 @@ for (const file of [
   'style.css',
   'home.js',
   'locale.js',
-  'demo/index.html',
-  'demo/demo.js',
-  'demo/demo.css',
   'icon.svg',
   'favicon.png',
   'favicon.ico',
@@ -28,12 +25,33 @@ for (const art of ['morning', 'morning-tall']) publish('app/pages/art/' + art + 
 for (const screen of ['care', 'invitation', 'notes-timeline', 'places'])
   publish('sdd/youth/screenshots/mobile-' + screen + '.png', screen + '.png')
 
-// Use the same standalone safety rules as the local app. Node 22.12 can fall
-// back to the project's installed TypeScript compiler.
-const rules = fs.readFileSync(join(root, 'app/domain/safeguard.ts'), 'utf8')
-const { stripTypeScriptTypes } = require('node:module')
-const js = stripTypeScriptTypes
-  ? stripTypeScriptTypes(rules)
-  : require('typescript').transpileModule(rules, { compilerOptions: { module: 'ESNext', target: 'ES2022' } })
-      .outputText
-fs.writeFileSync(join(out, 'demo/safeguard.js'), js)
+async function buildDemo() {
+  const { build } = await import('vite')
+  const { default: vue } = await import('@vitejs/plugin-vue')
+  await build({
+    root: join(root, 'site/demo'),
+    base: './',
+    configFile: false,
+    publicDir: false,
+    envDir: false,
+    plugins: [
+      vue(),
+      {
+        name: 'verify-public-demo',
+        generateBundle() {
+          const files = [...this.getModuleIds()]
+          for (const source of ['app/pages/Youth.vue', 'site/demo/api.ts']) {
+            if (!files.includes(join(root, source))) this.error('Missing public entry: ' + source)
+          }
+          if (files.includes(join(root, 'app/pages/api.ts'))) this.error('Real model transport in demo')
+        },
+      },
+    ],
+    resolve: { alias: [{ find: /^\.\/api\.ts$/, replacement: join(root, 'site/demo/api.ts') }] },
+    build: { outDir: join(out, 'demo'), emptyOutDir: true, modulePreload: false },
+  })
+}
+buildDemo().catch((error) => {
+  console.error(error)
+  process.exitCode = 1
+})

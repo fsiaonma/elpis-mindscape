@@ -5,8 +5,9 @@
     "moduleResolution": "Bundler",
     "allowImportingTsExtensions": true,
     "noEmit": true,
+    "rootDir": ".",
     "types": ["vite/client"]
   },
-  "include": ["app/pages/**/*", "app/domain/**/*"],
+  "include": ["app/pages/**/*", "site/demo/**/*.ts", "app/domain/**/*"],
   "exclude": []
 }

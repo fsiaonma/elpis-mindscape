@@ -146,7 +146,12 @@ export function slipOptions(a: Answers, s: Score, quote = ''): Slip {
   if (doc) rows.reading = quote + '（' + doc.source + '）'
   return rows
 }
-export function buildSlip(place: Place, options: Slip, selected: Slip) {
+export function buildSlip(
+  place: Place,
+  options: Slip,
+  selected: Slip,
+  format: (label: string) => string = (label) => label,
+) {
   const p = places.find((x) => x.name === place.name && x.unit === place.unit && x.url === place.url)
   if (!p) throw Error('unknown provider')
   const lines = (Object.keys(fields) as Field[]).flatMap((key) => {
@@ -154,12 +159,12 @@ export function buildSlip(place: Place, options: Slip, selected: Slip) {
     if (!Object.hasOwn(options, key) || !text || !Object.hasOwn(selected, key)) return []
     if ((key === 'scale' || key === 'reading') && text !== options[key]) throw Error('score changed')
     if (assess(text) === 'urgent') throw Error('safety')
-    return [fields[key] + ' · ' + text]
+    return [format(fields[key]) + ' · ' + (text === options[key] ? format(text) : text)]
   })
   return [
-    '初次咨询沟通单',
-    p.name + ' · ' + p.unit,
+    format('初次咨询沟通单'),
+    format(p.name) + ' · ' + format(p.unit),
     ...lines,
-    '本人整理，仅供沟通，非诊断或正式转诊证明。',
+    format('本人整理，仅供沟通，非诊断或正式转诊证明。'),
   ].join('\n')
 }

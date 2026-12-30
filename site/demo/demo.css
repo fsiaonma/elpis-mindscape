@@ -1,401 +1,114 @@
-body {
-  min-height: 100svh;
+.youth .demoTools {
   display: flex;
-  flex-direction: column;
-}
-body:before {
-  content: '';
-  position: fixed;
-  z-index: -1;
-  inset: 0;
-  background:
-    linear-gradient(90deg, transparent 25%, #fbf9f1 58%),
-    linear-gradient(180deg, #fbf9f1 2%, #fbf9f1de 31%, transparent 56%, transparent 77%, #fbf9f1 99%),
-    url(../morning.webp) calc(25vw - max(73vh, 45vw)) 63vh / max(146vh, 90vw) auto no-repeat;
-  background-position:
-    center,
-    center,
-    calc(25vw - max(73vh, 45vw)) calc(66vh - max(41vh, 25.31vw));
-}
-main {
-  display: grid;
-  grid-template-columns: 40% 52%;
-  justify-content: space-between;
-  align-items: start;
-  flex: 1;
-  min-height: 0;
-  margin: clamp(12px, 3vh, 38px) auto 0;
-}
-.story {
-  padding-top: 4vh;
-}
-.story h1 {
-  font-size: clamp(34px, 3.65vw, 54px);
-  margin: 20px 0;
-}
-.story p {
-  font-size: 17px;
-  max-width: 23em;
-  color: var(--text);
-}
-.story .notice {
+  align-items: center;
+  margin-right: auto;
+  margin-left: clamp(8px, 1.6vw, 24px);
+  color: #21524e;
   font-size: 13px;
-  margin-top: 1em;
-  color: #4f6c68;
+  font-weight: 550;
 }
-section {
-  min-width: 0;
-  padding: 4px 0 35px;
-  scroll-margin: 28px;
-}
-.progress {
-  display: flex;
+.demoTools a,
+.demoTools button {
+  min-height: 40px;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  font-size: 14px;
-  color: #44665e;
+  padding: 0 10px;
+  text-decoration: none;
+  color: inherit;
 }
-.progress button:disabled {
-  opacity: 0.4;
-  cursor: default;
-}
-#counter {
-  font:
-    16px Georgia,
-    serif;
-  letter-spacing: 0.09em;
-}
-#track {
-  background: var(--line);
-  height: 2px;
-  margin-top: 16px;
-}
-#track:before {
-  display: block;
+.demoTools button:before {
   content: '';
-  background: var(--green);
-  width: var(--progress);
-  height: 100%;
-  transition: width 0.3s;
+  height: 12px;
+  width: 1px;
+  background: #28665255;
+  margin-right: 15px;
 }
-h2 {
-  font-size: clamp(28px, 2.25vw, 34px);
-  margin: 22px 0 18px;
-  outline: none !important;
-}
-#stage {
-  font-size: 17px;
-}
-.note,
-.clinic,
-details {
-  font-size: 15px;
-  color: var(--text);
-}
-.note {
-  margin-bottom: 20px;
-}
-.me {
-  margin-left: auto;
-  width: fit-content;
-  max-width: 86%;
-  background: #e0eee8;
-  border-radius: 22px 6px 22px 22px;
-  padding: 13px 20px;
-  white-space: pre-wrap;
-}
-.who {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: var(--green);
-  margin: 18px 0 10px;
-  font-size: 14px;
-}
-.answer {
-  font: 19px/1.9 var(--serif);
-}
-details,
-.source,
-.clinic {
-  margin-top: 15px;
-}
-.clinic {
-  padding: 14px 20px;
-  border-left: 2px solid #7cada2;
-  background: #fffdf7ad;
-}
-.clinic a,
-.source,
-summary {
-  color: var(--green);
-  cursor: pointer;
+.demoTools button:hover,
+.demoTools a:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
-  text-decoration-color: #8ebbb1;
 }
-.source {
-  display: inline-block;
-  font-size: 14px;
-}
-#actions {
-  display: flex;
-  align-items: center;
-  gap: 10px 14px;
-  flex-wrap: wrap;
-  margin-top: 18px;
-}
-#actions .primary {
-  min-height: 49px;
-  font-size: 15px;
-  padding: 10px 24px;
-}
-.plain {
-  font-size: 15px;
-  color: var(--green);
-  padding: 5px;
-}
-fieldset {
-  border: none;
-  margin: 0;
-  padding: 0;
-  font-size: 16px;
-}
-legend {
-  font-size: 14px;
-  margin-bottom: 10px;
-  color: var(--green);
-}
-label {
-  cursor: pointer;
-  display: block;
-  padding: 5px;
-}
-input {
-  width: 17px;
-  height: 17px;
-  vertical-align: -2px;
-  margin: 0 12px 0 0;
-  accent-color: var(--green);
-}
-footer {
-  padding: 0 0 30px;
-  text-align: center;
-}
-#history {
-  position: relative;
-  overflow-y: auto;
-  max-height: clamp(240px, calc(100dvh - 488px), 490px);
-  scrollbar-width: thin;
-  scrollbar-color: #b9d4c9 transparent;
+html:lang(en) .youth {
+  --song: Georgia, serif;
   overflow-wrap: anywhere;
-  padding: 3px 12px 5px 0;
 }
-#history article + article {
-  margin-top: 20px;
+html:lang(en) .youth :is(h1, h2, h3, .isleLogo, .morning p) {
+  letter-spacing: 0;
+  text-wrap: balance;
 }
-#history:focus-visible {
-  outline: 1px solid var(--line);
+html:lang(en) .cove .morning h1 {
+  font-size: clamp(30px, 4.2vw, 62px);
 }
-#actions:empty {
-  display: none;
+html:lang(en) .cove .morning p {
+  font-size: clamp(14px, 1.25vw, 19px);
 }
-#actions button.primary,
-#actions button.plain {
-  border-radius: 24px;
-  min-height: 36px;
-  padding: 7px 16px;
-  font-size: 14px;
-  border: 1px solid #30685e38;
-  color: var(--green);
-  background: #f3f7ef;
-  box-shadow: none;
+html:lang(en) .youth .question h2 {
+  font-size: clamp(21px, 2vw, 30px);
 }
-#actions button:hover {
-  background: #e3f0e7;
-  transform: translateY(-1px);
+html:lang(en) .youth .formCover strong {
+  font-size: clamp(21px, 2vw, 28px);
 }
-#composer {
-  margin-top: 15px;
-}
-.write {
-  display: flex;
-  align-items: flex-end;
-  gap: 8px;
-  padding: 10px 11px 10px 23px;
-  border: 1px solid #255e572b;
-  background: #fffffff5;
-  border-radius: 31px;
-  box-shadow: 0 8px 25px #3454440c;
-}
-.write:focus-within {
-  border-color: #499185;
-  box-shadow: 0 5px 24px #27604615;
-}
-textarea {
-  resize: none;
-  min-width: 0;
-  flex: 1;
-  border: 0;
-  background: transparent;
-  outline: 0 !important;
-  font: inherit;
-  font-size: 16px;
-  line-height: 24px;
-  min-height: 42px;
-  padding: 9px 0;
-  color: var(--ink);
-  scrollbar-width: thin;
-}
-textarea::placeholder {
-  color: #637d77;
-}
-#send {
-  background: var(--green);
-  border-radius: 100%;
-  height: 42px;
-  width: 42px;
-  color: white;
-  display: grid;
-  place-items: center;
-}
-#send:not(:disabled):hover {
-  background: #103e3b;
-}
-#send:disabled {
-  background: #b5cfc5;
-  cursor: default;
-}
-#privacy {
-  display: block;
-  font-size: 12px;
-  color: #506c64;
-  margin-top: 8px;
-  text-align: center;
-}
-article[role='alert'] {
-  border-left: 3px solid #b06635;
-  padding: 0 16px;
-}
-#history:has(fieldset) {
-  max-height: clamp(340px, 48dvh, 490px);
-}
-@media (max-width: 800px) {
-  body:before {
-    position: absolute;
-    background:
-      linear-gradient(#fff8ed55, transparent 35%, var(--paper) 88%),
-      url(../morning.webp) center 50% / cover;
+@media (max-width: 650px) {
+  .youth .top.shell {
+    padding-inline: 12px;
   }
-  main {
-    display: block;
-  }
-  .story {
-    padding-top: 0;
-  }
-  .overline {
-    display: none;
-  }
-  .story p {
-    max-width: none;
-  }
-  .story .notice {
+  .demoTools a,
+  .demoTools button {
+    padding: 0 5px;
     font-size: 12px;
   }
-  .answer {
-    font-size: 17px;
+  .demoTools button:before {
+    margin-right: 9px;
   }
-  .me {
-    font-size: 15px;
+  .youth .top .quick {
+    gap: 4px;
   }
-  footer {
-    text-align: left;
+  html:lang(en) .youth .isleLogo span {
+    display: none;
   }
-  body:before {
-    height: 288px;
-    background-position:
-      center,
-      center 50%;
+  html:lang(en) .youth .firstWords button {
+    font-size: 12px;
+    padding-inline: 9px;
+    gap: 4px;
   }
-  main {
-    margin-top: 105px;
-  }
-  .story h1 {
-    font-size: 25px;
-    margin-bottom: 5px;
-  }
-  .story p {
-    font-size: 14px;
-    line-height: 1.65;
-  }
-  .story .notice {
-    margin-top: 6px;
-  }
-  section {
-    margin-top: 16px;
-    padding-bottom: 8px;
-  }
-  #track {
-    margin-top: 8px;
-  }
-  section h2 {
-    font-size: 22px;
-    margin: 12px 0 8px;
-  }
-  #history {
-    padding-right: 4px;
-    max-height: clamp(210px, 36dvh, 420px);
-  }
-  #actions {
-    gap: 6px;
-    margin-top: 13px;
-  }
-  #actions button.primary,
-  #actions button.plain {
-    padding: 6px 12px;
-    font-size: 13px;
-  }
-  .who {
-    margin-top: 13px;
-  }
-  .write {
-    padding: 7px 8px 7px 17px;
-  }
-  #privacy {
+  html:lang(en) .youth .shoreLine {
     font-size: 11px;
+    letter-spacing: 0;
+  }
+  html:lang(en) .youth .morning p {
+    line-height: 1.4;
+  }
+  html:lang(en) .youth .modeLine {
+    font-size: 11px;
+    gap: 6px;
+  }
+  html:lang(en) .youth .reviewActions {
+    flex-wrap: wrap;
+  }
+  html:lang(en) .youth .filters {
+    flex-wrap: wrap;
   }
 }
-@media (max-height: 700px) and (min-width: 801px) {
-  header {
-    min-height: 76px;
+@media (max-width: 369px) {
+  .youth .top .isleLogo span {
+    display: none;
   }
-  main {
-    margin-top: 0;
+  .youth .top .urgent {
+    padding: 7px 9px;
+    font-size: 12px;
   }
-  section {
-    padding-bottom: 0;
+  html:lang(en) .youth .firstWords button {
+    padding-inline: 7px;
   }
-  footer {
-    padding-bottom: 12px;
-  }
-  footer p {
-    margin-top: 12px;
-  }
-}
-html:lang(en) .answer {
-  line-height: 1.55;
-}
-html:lang(en) .story p {
-  line-height: 1.55;
-}
-html:lang(en) .story h1 {
-  line-height: 1.1;
 }
 @media (max-width: 360px) {
-  header.wrap {
-    width: 95%;
+  html:lang(en) .cove .morning h1 {
+    font-size: 26px;
   }
-  header nav {
-    gap: 2vw;
+  html:lang(en) .cove .morning p {
+    font-size: 13px;
+  }
+  html:lang(en) .cove textarea {
+    font-size: 15px;
   }
 }

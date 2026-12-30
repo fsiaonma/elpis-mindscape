@@ -5,9 +5,11 @@ on:
     paths:
       - '.github/workflows/pages.yml'
       - 'site/**'
-      - 'app/domain/safeguard.ts'
+      - 'app/domain/**'
+      - 'app/pages/**'
+      - 'package.json'
+      - 'package-lock.json'
       - 'scripts/pages.cjs'
-      - 'app/pages/art/morning*.webp'
       - 'sdd/youth/screenshots/mobile-*.png'
   workflow_dispatch:
 
@@ -34,7 +36,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node scripts/pages.cjs
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run build:pages
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/pages

@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr, cue, notesStore } from './presentation'
 import { assess } from '../domain/safeguard'
 import { computed, ref, shallowRef, onMounted, onUnmounted, watch } from 'vue'
 import {
@@ -57,13 +58,13 @@ const exists = ref(false)
 let current: string | null = null
 let epoch = 0
 let timer = 0
-const risks = computed(() => (assess(text.value) ? 'protect' : guard(text.value)))
+const risks = computed(() => (assess(cue(text.value)) ? 'protect' : guard(text.value)))
 function getHelp() {
   lock()
   emit('safety')
 }
 const date = (time: number) =>
-  new Date(time).toLocaleDateString('zh-CN', { month: 'long', day: 'numeric', year: 'numeric' })
+  new Date(time).toLocaleDateString(tr('zh-CN'), { month: 'long', day: 'numeric', year: 'numeric' })
 function setMode(next: typeof mode.value) {
   error.value = ''
   agreed.value = false
@@ -80,7 +81,7 @@ function clearDraft() {
 }
 function refresh() {
   try {
-    current = localStorage.getItem(vaultName)
+    current = notesStore().getItem(vaultName)
     exists.value = current !== null
   } catch {
     error.value = '浏览器不允许存储，仍可不留记录地聊天。'
@@ -148,9 +149,9 @@ async function persist(
   const raw = key ? await key.seal(next) : null
   const commit = () => {
     if (epoch !== token) throw Error('cancelled')
-    if (localStorage.getItem(vaultName) !== current) throw Error('changed')
-    if (raw === null) localStorage.removeItem(vaultName)
-    else localStorage.setItem(vaultName, raw)
+    if (notesStore().getItem(vaultName) !== current) throw Error('changed')
+    if (raw === null) notesStore().removeItem(vaultName)
+    else notesStore().setItem(vaultName, raw)
     current = raw
     exists.value = raw !== null
     notes.value = next
@@ -262,43 +263,51 @@ function activate() {
 defineExpose({ open, release: () => lock(true), exists, unlocked: computed(() => !!box.value) })
 </script>
 <template>
-  <dialog ref="dialog" aria-label="时光笺" class="timeSheet" @cancel.prevent="close" @click.self="close">
+  <dialog
+    ref="dialog"
+    :aria-label="tr('时光笺')"
+    class="timeSheet"
+    @cancel.prevent="close"
+    @click.self="close"
+  >
     <div class="keepsake">
       <div class="ksHead">
         <div class="line">
           <button
             v-if="!['access', 'timeline'].includes(mode)"
             :disabled="busy"
-            aria-label="返回时光笺"
+            :aria-label="tr('返回时光笺')"
             @click="box ? back() : setMode('access')"
           >
             <ChevronLeft />
           </button>
-          <span v-else><BookHeart />心屿 · 时光笺</span>
+          <span v-else><BookHeart />{{ tr('心屿 · 时光笺') }}</span>
           <div class="ksTools">
-            <button v-if="box" aria-label="锁定时光笺" title="锁定时光笺" @click="lock">
+            <button v-if="box" :aria-label="tr('锁定时光笺')" :title="tr('锁定时光笺')" @click="lock">
               <LockKeyhole />
             </button>
-            <button aria-label="关闭时光笺" @click="close"><X /></button>
+            <button :aria-label="tr('关闭时光笺')" @click="close"><X /></button>
           </div>
         </div>
         <h2>
           {{
-            mode === 'access'
-              ? exists
-                ? '欢迎回来'
-                : '把今天，留给以后的你'
-              : mode === 'edit'
-                ? editing
-                  ? '修改这张笺'
-                  : '记住这一刻'
-                : mode === 'preview'
-                  ? '这次想接着聊的事'
-                  : mode === 'wipe'
-                    ? '关闭记忆并清除？'
-                    : mode === 'delete'
-                      ? '删除这张笺？'
-                      : '我的时光笺'
+            tr(
+              mode === 'access'
+                ? exists
+                  ? '欢迎回来'
+                  : '把今天，留给以后的你'
+                : mode === 'edit'
+                  ? editing
+                    ? '修改这张笺'
+                    : '记住这一刻'
+                  : mode === 'preview'
+                    ? '这次想接着聊的事'
+                    : mode === 'wipe'
+                      ? '关闭记忆并清除？'
+                      : mode === 'delete'
+                        ? '删除这张笺？'
+                        : '我的时光笺',
+            )
           }}
         </h2>
         <svg class="ksWater" viewBox="0 0 540 158" preserveAspectRatio="none" aria-hidden="true">
@@ -312,66 +321,73 @@ defineExpose({ open, release: () => lock(true), exists, unlocked: computed(() =>
       </div>
       <div class="ksContent">
         <form v-if="mode === 'access'" @submit.prevent="unlock" autocomplete="off">
-          <p v-if="exists">输入口令，看看那时的自己。解锁只在当前页面生效，不会把记录交给 AI。</p>
+          <p v-if="exists">{{ tr('输入口令，看看那时的自己。解锁只在当前页面生效，不会把记录交给 AI。') }}</p>
           <p v-else>
-            你决定记住什么。只在这个浏览器里加密保存你确认的文字与感受。不会自动保存聊天、问卷或 AI 的判断。
+            {{
+              tr(
+                '你决定记住什么。只在这个浏览器里加密保存你确认的文字与感受。不会自动保存聊天、问卷或 AI 的判断。',
+              )
+            }}
           </p>
           <label class="ksField"
-            >{{ exists ? '时光笺口令' : '设置口令'
+            >{{ tr(exists ? '时光笺口令' : '设置口令')
             }}<input
               v-model="password"
               type="password"
               autocomplete="new-password"
               maxlength="128"
               required
-              :placeholder="exists ? '输入口令' : '至少 8 个字符，请勿使用姓名或生日'"
+              :placeholder="tr(exists ? '输入口令' : '至少 8 个字符，请勿使用姓名或生日')"
           /></label>
           <label v-if="!exists" class="ksField"
-            >再次输入口令<input
-              v-model="repeat"
-              type="password"
-              autocomplete="new-password"
-              maxlength="128"
-              required
+            >{{ tr('再次输入口令')
+            }}<input v-model="repeat" type="password" autocomplete="new-password" maxlength="128" required
           /></label>
           <label v-if="!exists" class="ksCheck"
-            ><input type="checkbox" v-model="agreed" />我同意在本机保存我逐条确认的时光笺</label
+            ><input type="checkbox" v-model="agreed" />{{ tr('我同意在本机保存我逐条确认的时光笺') }}</label
           >
-          <small v-if="!exists">忘记口令无法恢复。清除网站数据也会删除记录。建议只在个人设备上开启。</small>
+          <small v-if="!exists">{{
+            tr('忘记口令无法恢复。清除网站数据也会删除记录。建议只在个人设备上开启。')
+          }}</small>
           <button class="primary" :disabled="busy || !password || (!exists && !agreed)">
-            <LoaderCircle v-if="busy" />{{ exists ? '解锁时光笺' : '开启本机记忆' }}<ArrowRight />
+            <LoaderCircle v-if="busy" />{{ tr(exists ? '解锁时光笺' : '开启本机记忆') }}<ArrowRight />
           </button>
           <button type="button" v-if="exists" class="ksMinor" :disabled="busy" @click="setMode('wipe')">
-            忘记口令，清除本机记录
+            {{ tr('忘记口令，清除本机记录') }}
           </button>
         </form>
         <template v-else-if="mode === 'timeline'">
           <div class="line">
-            <strong>{{ notes.length ? '沿着时间看一看' : '从一句想留下的话开始' }}</strong><button
+            <strong>{{ tr(notes.length ? '沿着时间看一看' : '从一句想留下的话开始') }}</strong><button
               class="text"
               @click="edit()"
             >
-              <Plus />写一张
+              <Plus />{{ tr('写一张') }}
             </button>
           </div>
-          <p v-if="!notes.length">可以记下今天的感受，也可以在对话里，点自己说过的话旁边的书签。</p>
+          <p v-if="!notes.length">
+            {{ tr('可以记下今天的感受，也可以在对话里，点自己说过的话旁边的书签。') }}
+          </p>
           <template v-else>
             <div class="ksInsight">
               <small
-                >{{ picked.length ? '已选' : '最近' }} {{ insights.length }} 张 · 只看你自己选的感受</small
+                >{{ tr(picked.length ? '已选' : '最近') }} {{ insights.length }}
+                {{ tr('张 · 只看你自己选的感受') }}</small
               >
-              <p>{{ compareDays(insights) }}</p>
-              <p>{{ describe(insights) }}</p>
+              <p>{{ tr(compareDays(insights)) }}</p>
+              <p>{{ tr(describe(insights)) }}</p>
             </div>
             <p v-if="linked" class="ksNotice">
-              对话正在使用时光笺。锁定会结束这次对话并清空页面，之后可重新解锁并修改。
+              {{ tr('对话正在使用时光笺。锁定会结束这次对话并清空页面，之后可重新解锁并修改。') }}
             </p>
-            <small v-else>最多选 3 张带入下一段对话。点铅笔可修改或删除。</small>
+            <small v-else>{{ tr('最多选 3 张带入下一段对话。点铅笔可修改或删除。') }}</small>
             <div class="ksList">
               <article v-for="n in ordered" :key="n.id" :class="{ picked: picked.includes(n.id) }">
                 <button
                   class="ksSelect"
-                  :disabled="linked || !!assess(n.text) || (!picked.includes(n.id) && picked.length >= 3)"
+                  :disabled="
+                    linked || !!assess(cue(n.text)) || (!picked.includes(n.id) && picked.length >= 3)
+                  "
                   :aria-pressed="picked.includes(n.id)"
                   @click="choose(picked, n.id, 3)"
                 >
@@ -380,50 +396,55 @@ defineExpose({ open, release: () => lock(true), exists, unlocked: computed(() =>
                     <small
                       >{{ date(n.created) }} ·
                       {{
-                        new Date(n.created).toLocaleTimeString('zh-CN', {
+                        new Date(n.created).toLocaleTimeString(tr('zh-CN'), {
                           hour: '2-digit',
                           minute: '2-digit',
                         })
                       }}</small
                     >
-                    <span>{{ n.text }}</span><small v-if="assess(n.text)">仅可在本机查看和编辑</small>
+                    <span>{{ n.text }}</span><small v-if="assess(cue(n.text))">{{
+                      tr('仅可在本机查看和编辑')
+                    }}</small>
                     <div class="ksMoods">
-                      <b v-for="f in n.feelings" :key="f" :data-feel="f">{{ f }}</b>
+                      <b v-for="f in n.feelings" :key="f" :data-feel="f">{{ tr(f) }}</b>
                     </div>
                   </div>
                 </button>
-                <button class="ksEdit" v-if="!linked" aria-label="编辑时光笺" @click="edit(n)">
+                <button class="ksEdit" v-if="!linked" :aria-label="tr('编辑时光笺')" @click="edit(n)">
                   <PenLine />
                 </button>
               </article>
             </div>
           </template>
-          <p v-if="saved" role="status" class="ksSaved"><Check />{{ saved }}</p>
-          <button v-if="linked" class="primary" @click="lock">锁定并结束本次对话</button>
+          <p v-if="saved" role="status" class="ksSaved"><Check />{{ tr(saved) }}</p>
+          <button v-if="linked" class="primary" @click="lock">{{ tr('锁定并结束本次对话') }}</button>
           <button
             v-else-if="notes.length"
             class="primary"
             :disabled="!picked.length"
             @click="setMode('preview')"
           >
-            预览选中的 {{ picked.length }} 张<ArrowRight />
+            {{ tr('预览选中的') }} {{ picked.length }} {{ tr('张') }}<ArrowRight />
           </button>
-          <button v-if="!linked" class="ksMinor" @click="setMode('wipe')">关闭记忆并清除</button>
-          <small class="ksFoot">10 分钟无操作、刷新或结束会话后自动锁定。</small>
+          <button v-if="!linked" class="ksMinor" @click="setMode('wipe')">{{ tr('关闭记忆并清除') }}</button>
+          <small class="ksFoot">{{ tr('10 分钟无操作、刷新或结束会话后自动锁定。') }}</small>
         </template>
         <template v-else-if="mode === 'edit'">
           <label class="ksField"
-            >想让以后的自己记得什么？<textarea
+            >{{ tr('想让以后的自己记得什么？')
+            }}<textarea
               v-model="text"
               maxlength="180"
               rows="4"
               autocomplete="off"
               spellcheck="false"
-              placeholder="只留下你愿意保留的部分，避开姓名、学校和联系方式。"
+              :placeholder="tr('只留下你愿意保留的部分，避开姓名、学校和联系方式。')"
             />
           </label>
-          <small>{{ text.length }} / 180 {{ adding ? '· 已带入这句话的前 180 字，可以改写' : '' }}</small>
-          <strong class="ksSub">当时的感受 <small>选填，最多两种</small></strong>
+          <small>{{ text.length }} / 180 {{ tr(adding ? '· 已带入这句话的前 180 字，可以改写' : '') }}</small>
+          <strong class="ksSub"
+            >{{ tr('当时的感受') }} <small>{{ tr('选填，最多两种') }}</small></strong
+          >
           <div class="ksMoods">
             <button
               v-for="f in moods"
@@ -433,65 +454,70 @@ defineExpose({ open, release: () => lock(true), exists, unlocked: computed(() =>
               :disabled="feelings.length === 2 && !feelings.includes(f)"
               @click="choose(feelings, f, 2)"
             >
-              {{ f }}
+              {{ tr(f) }}
             </button>
           </div>
           <label class="ksCheck"
-            ><input v-model="agreed" type="checkbox" />只保存上面的文字、感受和记录时间</label
+            ><input v-model="agreed" type="checkbox" />{{ tr('只保存上面的文字、感受和记录时间') }}</label
           >
-          <small>这是你确认的独立记录。修改聊天原话不会同步修改它。</small>
-          <button class="currentWarning" v-if="assess(text) === 'urgent'" @click="getHelp">
-            立即查看紧急帮助
+          <small>{{ tr('这是你确认的独立记录。修改聊天原话不会同步修改它。') }}</small>
+          <button class="currentWarning" v-if="assess(cue(text)) === 'urgent'" @click="getHelp">
+            {{ tr('立即查看紧急帮助') }}
           </button>
-          <small v-if="risks !== 'ok'"
-            >为保护隐私，这段内容不保存到时光笺。你可以继续编辑，或回到对话里说。</small
-          >
+          <small v-if="risks !== 'ok'">{{
+            tr('为保护隐私，这段内容不保存到时光笺。你可以继续编辑，或回到对话里说。')
+          }}</small>
           <button class="primary" :disabled="busy || !agreed || !text.trim() || risks !== 'ok'" @click="save">
-            <Feather />确认保存到本机
+            <Feather />{{ tr('确认保存到本机') }}
           </button>
           <button class="ksMinor" v-if="editing" :disabled="busy" @click="setMode('delete')">
-            <Trash2 />删除这张笺
+            <Trash2 />{{ tr('删除这张笺') }}
           </button>
         </template>
         <template v-else-if="mode === 'preview'">
           <p>
-            核对一下将要使用的内容。下次发送时，{{
-              remote ? '智谱 GLM-4.7-Flash 云端' : '本机千问'
-            }}会收到以下片段并在这段对话里参考它们。
+            {{ tr('核对一下将要使用的内容。下次发送时，')
+            }}{{ tr(remote ? '智谱 GLM-4.7-Flash 云端' : '本机千问')
+            }}{{ tr('会收到以下片段并在这段对话里参考它们。') }}
           </p>
           <div class="ksExtract" v-for="(d, i) in preview" :key="i">
-            <small>{{ when(d.age) }}　{{ d.feelings.join(' · ') }}</small>
+            <small>{{ tr(when(d.age)) }}　{{ tr(d.feelings.join(' · ')) }}</small>
             <p>{{ d.text }}</p>
           </div>
-          <p>本机也会参考这些话推荐资料和机构。不会自动写入转介单。切换模型或重新开始即停止沿用。</p>
-          <small v-if="remote"
-            >基础遮盖不保证匿名，智谱可能按其政策留存已发送内容。已发出的内容无法撤回。</small
-          >
+          <p>
+            {{ tr('本机也会参考这些话推荐资料和机构。不会自动写入转介单。切换模型或重新开始即停止沿用。') }}
+          </p>
+          <small v-if="remote">{{
+            tr('基础遮盖不保证匿名，智谱可能按其政策留存已发送内容。已发出的内容无法撤回。')
+          }}</small>
           <label class="ksCheck"
-            ><input v-model="agreed" type="checkbox" />我同意本次{{
-              remote ? '发送选中片段给智谱云端' : '仅在本机使用选中片段'
-            }}</label
+            ><input v-model="agreed" type="checkbox" />{{ tr('我同意本次')
+            }}{{ tr(remote ? '发送选中片段给智谱云端' : '仅在本机使用选中片段') }}</label
           >
           <button class="primary" :disabled="!agreed" @click="activate">
             <Cloud v-if="remote" /><ShieldCheck v-else />{{
-              remote ? '授权并接着聊 · 云端' : '授权并接着聊 · 本机'
+              tr(remote ? '授权并接着聊 · 云端' : '授权并接着聊 · 本机')
             }}
           </button>
         </template>
         <template v-else>
           <p>
             {{
-              mode === 'wipe'
-                ? '此浏览器中的时光笺和加密数据将全部删除，无法恢复。'
-                : '删除后无法恢复这段记录，相关回顾会同时更新。'
+              tr(
+                mode === 'wipe'
+                  ? '此浏览器中的时光笺和加密数据将全部删除，无法恢复。'
+                  : '删除后无法恢复这段记录，相关回顾会同时更新。',
+              )
             }}
           </p>
-          <label class="ksCheck"><input type="checkbox" v-model="agreed" />我知道此操作无法撤销</label>
+          <label class="ksCheck"
+            ><input type="checkbox" v-model="agreed" />{{ tr('我知道此操作无法撤销') }}</label
+          >
           <button class="primary ksDanger" :disabled="!agreed || busy" @click="erase">
-            确认删除{{ mode === 'wipe' ? '全部记录' : '这张笺' }}
+            {{ tr('确认删除') }}{{ tr(mode === 'wipe' ? '全部记录' : '这张笺') }}
           </button>
         </template>
-        <p class="ksError" role="alert" v-if="error">{{ error }}</p>
+        <p class="ksError" role="alert" v-if="error">{{ tr(error) }}</p>
       </div>
     </div>
   </dialog>

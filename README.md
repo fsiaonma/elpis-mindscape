@@ -12,16 +12,14 @@ Mindscape is a Chinese-language app for teens aged 13–17 to talk through diffi
 
 ## Try the browser demo
 
-[The drawing after school](https://fsiaonma.github.io/elpis-mindscape/demo/) follows Xiaohe, a fictional 15-year-old whose classmates put a drawing on the blackboard and laughed. The site and demo open in Chinese. Select **EN** at the top right or open the [English demo](https://fsiaonma.github.io/elpis-mindscape/demo/?lang=en). You can type in either language or follow the suggested replies. Switching languages keeps your place and leaves your own words unchanged. Try these two messages in order.
+The [demo](https://fsiaonma.github.io/elpis-mindscape/demo/) opens the same lakeside screen as the local youth app. It defaults to Chinese. Select **EN** or open the [English demo](https://fsiaonma.github.io/elpis-mindscape/demo/?lang=en). Switching languages keeps the current chat, draft, questionnaire progress and referral choices. Use fictional information only.
 
-| Chinese | English |
-| --- | --- |
-| 我现在安全了，但有些委屈。 | I'm safe now, but I still feel hurt. |
-| 我想跟老师说，又怕说不好。 | I want to tell my teacher, but I don't know how to put it. |
+1. Start with a message like “I feel stressed about exams.” Press **Enter** to send or **Shift + Enter** for a new line.
+2. Open **+ → Questionnaires**. Complete a fictional GAD-7 example and see the feedback in the original chat.
+3. Open **+ → Find support**, choose a city and a service, and select **Prepare referral**. Check only the details you want to include. No appointment is booked.
+4. Use **Session review → End and clear** to clear the chat. A reload or leaving the page also clears the temporary notes.
 
-Press **Enter** to send or **Shift + Enter** for a new line. Scroll up to reread the conversation. Try the other branch with **上一步** (back), or use **重新开始** (restart) to clear it. You can also explore fictional questionnaire feedback, open a source and choose what appears on a sample consultation note.
-
-The public demo uses rules in the browser to select written replies. It keeps typed text in page memory, clears it on reload, and sends no chat content to a server. Use fictional details. For model-generated replies, follow the local setup below.
+The demo shares the Vue components, scoring, retrieval and directory with the local app. Both chat modes simulate model replies with scripted examples. The browser keeps demo notes in memory. No chat, answers or notes go to a server. The English forms illustrate the Chinese instruments and are not clinically validated translations. Run the full app locally for model-generated replies and persistent encrypted notes.
 
 ## Run locally
 
@@ -102,4 +100,4 @@ App browser tests need a running server and Chrome. Real local generation tests 
 
 ## Publish the website
 
-The [GitHub Pages workflow](.github/workflows/pages.yml) publishes only the public site, selected artwork, fictional screenshots and browser safety rules. Run `npm run build:pages` to create `dist/pages/` with Node.js 22.13 or newer. Node.js 22.12 also works after `npm ci`. Use `node scripts/pages-browser.cjs --live` to verify the deployed pages. The local server, models, credentials and conversation data are excluded from the site.
+The [GitHub Pages workflow](.github/workflows/pages.yml) runs `npm ci --ignore-scripts` and `npm run build:pages` with Node.js 24. The build compiles [Youth.vue](app/pages/Youth.vue) directly, substitutes the [demo transport](site/demo/api.ts) at build time and publishes `dist/pages/`. It excludes server code, models, credentials and conversation data. Run `node scripts/pages-browser.cjs --live` to verify the published site.

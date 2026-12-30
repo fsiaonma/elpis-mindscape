@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { tr, cue } from './presentation'
 import { ref, computed, nextTick, onMounted, onUnmounted } from 'vue'
 import {
   ArrowRight,
@@ -126,7 +127,7 @@ async function invite() {
   intro.value = 'waiting'
   const online = remote.value
   try {
-    const packet = buildContext('', online)
+    const packet = modelContext('', online)
     packet.lines.pop()
     packet.follow = { ...cluesForChat.value, stage: 0 }
     packet.opening = '从刚才的感受开始。'
@@ -232,7 +233,11 @@ function finish(key: Instrument, values: (number | null)[], impact: string, enab
   move('chat')
   if (activeTurns.value.at(-1)?.care) forgetClues()
   if (cluesForChat.value) {
-    if (chatPlan.value.pause || chatPlan.value.boundary || onlyListen(activeTurns.value.map((t) => t.text))) {
+    if (
+      chatPlan.value.pause ||
+      chatPlan.value.boundary ||
+      onlyListen(activeTurns.value.map((t) => cue(t.text)))
+    ) {
       intro.value = 'quiet'
       forgetClues()
     } else void invite()
@@ -291,8 +296,12 @@ const activeStart = computed(() => sectionStart(turns.value, '', startAt.value))
 const activeTurns = computed(() => turns.value.slice(activeStart.value))
 const declineForm = /(?:别|不想|不要|不用|不再|停止).{0,8}(?:问卷|测评|量表|结果)|忘掉问卷/
 const currentCare = computed(() => activeTurns.value.at(-1)?.care)
-const careFor = (text: string) =>
-  freshTopic.test(text) ? assess(text) : assess(text, currentCare.value, activeTurns.value.at(-1)?.text)
+function careFor(text: string) {
+  const line = cue(text, currentCare.value)
+  return freshTopic.test(line)
+    ? assess(line)
+    : assess(line, currentCare.value, activeTurns.value.at(-1)?.text)
+}
 const chatPreview = computed(() => {
   const text = draft.value.trim()
   return careFor(text) || guard(text) !== 'ok'
@@ -334,6 +343,12 @@ function buildContext(text: string, online: boolean) {
   }
   if (linked.value && !freshTopic.test(text)) packet.past = linked.value
   return packet
+}
+// Keep the user's original words in the UI. The demo understands a small set of
+// English cues for the same retrieval and validation logic as the Chinese app.
+function modelContext(text: string, online: boolean) {
+  const packet = buildContext(text, online)
+  return { ...packet, lines: packet.lines.map((value) => cue(value)) }
 }
 function startFresh() {
   if (pending.value) return
@@ -384,7 +399,7 @@ const first = computed(() => greeting())
 const chatPlan = computed(() =>
   withPast(
     plan(
-      activeTurns.value.map((t) => t.text),
+      activeTurns.value.map((t) => cue(t.text)),
       answers.value,
       activeTurns.value.map((t) => t.reply),
       screening.value,
@@ -393,7 +408,7 @@ const chatPlan = computed(() =>
   ),
 )
 const serviceQuery = computed(() => {
-  const term = lookup.value.trim()
+  const term = cue(lookup.value.trim())
   if (!term || findPlaces('全部', term).length || !cards.value.length) return term
   return ''
 })
@@ -405,7 +420,7 @@ const visiblePlaces = computed(() =>
 const options = computed(() => {
   const a = linked.value
     ? plan(
-        activeTurns.value.map((t) => t.text),
+        activeTurns.value.map((t) => cue(t.text)),
         answers.value,
         [],
         screening.value,
@@ -481,6 +496,7 @@ async function sendChat() {
   const text = draft.value.trim()
   if (!text || pending.value) return
   const decision = careFor(text)
+  const line = cue(text, currentCare.value)
   if (decision === 'urgent') return urgent()
   const risk = guard(text)
   if (
@@ -492,7 +508,7 @@ async function sendChat() {
     draft.value = ''
     return move('result')
   }
-  const path = risk === 'ok' && !decision ? intent(text) : null
+  const path = risk === 'ok' && !decision ? intent(line) : null
   if (path && (view.value === 'home' || view.value === 'chat')) {
     draft.value = ''
     if (path.type === 'screen') return openScreen(path.form)
@@ -511,7 +527,7 @@ async function sendChat() {
   if (freshTopic.test(text)) startFresh()
   cancelIntro()
   if (declineForm.test(text)) startFresh()
-  const lines = [...activeTurns.value.map((t) => t.text), text]
+  const lines = [...activeTurns.value.map((t) => cue(t.text)), line]
   const state = plan(
     lines,
     answers.value,
@@ -528,7 +544,7 @@ async function sendChat() {
   let blocked = risk !== 'ok'
   if (
     care &&
-    (!canReflect(care, text, currentCare.value) ||
+    (!canReflect(care, line, currentCare.value) ||
       remote.value ||
       state.pause ||
       state.boundary ||
@@ -536,7 +552,7 @@ async function sendChat() {
   )
     blocked = true
   function respondLocally(): Turn['reply'] {
-    if (care) return supportReply(care, text, previous)
+    if (care) return supportReply(care, line, previous)
     if (blocked)
       return {
         id: 'private',
@@ -562,7 +578,7 @@ async function sendChat() {
   const online = remote.value && !blocked && !state.pause && !state.boundary
   try {
     if (!blocked && !state.pause && !state.boundary) {
-      const packet = buildContext(text, online)
+      const packet = modelContext(text, online)
       const r = await generateReply(packet, online, signal)
       if (ctrl.signal.aborted) return
       if (r.error === 'stop' || r.error === 'protect') {
@@ -616,13 +632,13 @@ const lookingForPhq9 = computed(() => /phq[- ]?9/i.test(lookup.value.normalize('
 const cards = computed(() => {
   if (lookingForPhq9.value) return retrieve('情绪低落').filter((g) => g.id === 'mood')
 
-  const docs = retrieve(lookup.value)
+  const docs = retrieve(cue(lookup.value))
   if (lookup.value.trim()) return docs
   if (group.value !== '全部') return docs.filter((d) => groups[group.value].includes(d.id))
   const primary = hasResult.value ? topicsForMe.value : docs.filter((g) => ['first', 'visit'].includes(g.id))
   return [...new Set([...primary, ...docs])]
 })
-const snippets = computed(() => (lookingForPhq9.value ? [] : brief(lookup.value)))
+const snippets = computed(() => (lookingForPhq9.value ? [] : brief(cue(lookup.value))))
 const shownCards = computed(() => {
   if (expanded.value) return cards.value.filter((g) => g.id === expanded.value)
   if (lookup.value.trim() || moreGuides.value || group.value !== '全部') return cards.value
@@ -651,6 +667,7 @@ function selectCity(value: string) {
 }
 function prepareOpening() {
   if (!script.value) script.value = opening(answers.value)
+  script.value = tr(script.value)
   show('script')
 }
 function resetGuide() {
@@ -859,7 +876,7 @@ onUnmounted(() => {
       <div class="shell top">
         <button
           class="isleLogo"
-          aria-label="心屿首页"
+          :aria-label="tr('心屿首页')"
           @click="
             view !== 'home' && (turns.length || pending || draft || hasResult)
               ? show('end')
@@ -870,15 +887,16 @@ onUnmounted(() => {
             <circle cx="31.5" cy="9" r="4.1" />
             <path d="M2 26Q9 26 15 12Q18 5 21 11C27 26 37 21 44 26Q34 24 25 27Q17 30 2 26Z" />
             <path d="M4 30Q12 34 24 30T43 30Q30 30 23 34T4 30Z" opacity=".75" /></svg
-          ><span>心屿</span>
+          ><span>{{ tr('心屿') }}</span>
         </button>
+        <slot name="toolbar" />
         <div class="quick" v-if="view !== 'safety'">
           <div id="conversationActions"></div>
           <button
             v-if="['home', 'result'].includes(view)"
             class="quietIcon"
-            aria-label="时光笺"
-            title="时光笺"
+            :aria-label="tr('时光笺')"
+            :title="tr('时光笺')"
             :disabled="!!pending"
             @click="keepsakes?.open()"
           >
@@ -887,13 +905,13 @@ onUnmounted(() => {
           <button
             v-else-if="view !== 'chat'"
             class="quietIcon"
-            aria-label="隐私说明"
-            title="隐私说明"
+            :aria-label="tr('隐私说明')"
+            :title="tr('隐私说明')"
             @click="show('privacy')"
           >
             <ShieldCheck />
           </button>
-          <button class="urgent" @click="urgent"><LifeBuoy />紧急求助</button>
+          <button class="urgent" @click="urgent"><LifeBuoy />{{ tr('紧急求助') }}</button>
         </div>
       </div>
     </header>
@@ -981,67 +999,67 @@ onUnmounted(() => {
       <template v-else-if="view === 'result' && record">
         <div class="content report">
           <div class="line">
-            <button class="basic" @click="move('chat')"><ArrowLeft />继续对话</button>
-            <button class="basic" @click="openScreen(undefined, true)"><Undo2 />修改回答</button>
+            <button class="basic" @click="move('chat')"><ArrowLeft />{{ tr('继续对话') }}</button>
+            <button class="basic" @click="openScreen(undefined, true)"><Undo2 />{{ tr('修改回答') }}</button>
           </div>
           <section class="box result">
             <div class="reading">
               <div>
-                <span class="caption">{{ forms[record.key].id }} · 近两周</span>
+                <span class="caption">{{ tr(forms[record.key].id) }} {{ tr('· 近两周') }}</span>
                 <div v-if="screening" class="total">
-                  自填总分 <b>{{ screening.total }}</b> / {{ screening.max }}
+                  {{ tr('自填总分') }} <b>{{ screening.total }}</b> / {{ screening.max }}
                 </div>
-                <strong v-else>未计算总分</strong>
+                <strong v-else>{{ tr('未计算总分') }}</strong>
               </div>
             </div>
-            <h2>{{ forms[record.key].name }}</h2>
-            <p>{{ scaleNote }}</p>
+            <h2>{{ tr(forms[record.key].name) }}</h2>
+            <p>{{ tr(scaleNote) }}</p>
             <details class="reviewAnswers">
-              <summary>核对作答与计分<ChevronDown /></summary>
+              <summary>{{ tr('核对作答与计分') }}<ChevronDown /></summary>
               <div v-for="(v, i) in record.values" :key="i">
-                <span>{{ i + 1 }}. {{ forms[record.key].items[i] }}</span>
+                <span>{{ i + 1 }}. {{ tr(forms[record.key].items[i]) }}</span>
                 <strong>{{
-                  v === null ? '已跳过' : forms[record.key].frequency[v] + ' · ' + v + ' 分'
+                  v === null ? tr('已跳过') : tr(forms[record.key].frequency[v]) + ' · ' + v + ' ' + tr('分')
                 }}</strong>
               </div>
               <div v-if="record.impact">
-                <span>生活影响 · 不计分</span><strong>{{ difficulty[record.impact] }}</strong>
+                <span>{{ tr('生活影响 · 不计分') }}</span><strong>{{ tr(difficulty[record.impact]) }}</strong>
               </div>
             </details>
-            <p class="tiny">每题 0–3 分，全部作答后相加。量表不能诊断或排除疾病。</p>
+            <p class="tiny">{{ tr('每题 0–3 分，全部作答后相加。量表不能诊断或排除疾病。') }}</p>
             <div class="sources">
               <a :href="forms[record.key].sheet" class="text" target="_blank" rel="noopener noreferrer"
-                >中文原表<ExternalLink
+                >{{ tr('中文原表') }}<ExternalLink
               /></a>
               <a :href="forms[record.key].url" class="text" target="_blank" rel="noopener noreferrer"
-                >青少年研究<ExternalLink
+                >{{ tr('青少年研究') }}<ExternalLink
               /></a>
             </div>
             <div class="actions">
-              <button class="primary" @click="directory">咨询与求助<ArrowRight /></button>
-              <button class="secondary" @click="show('script')"><MessageCircle />帮我开口</button>
+              <button class="primary" @click="directory">{{ tr('咨询与求助') }}<ArrowRight /></button>
+              <button class="secondary" @click="prepareOpening"><MessageCircle />{{ tr('帮我开口') }}</button>
             </div>
           </section>
           <details class="related">
-            <summary><BookOpen />查看相关资料<ChevronDown /></summary>
+            <summary><BookOpen />{{ tr('查看相关资料') }}<ChevronDown /></summary>
             <section class="box matches">
               <div class="line">
                 <div>
-                  <span class="caption"><BookOpen />求助指南 · 本地匹配</span>
-                  <h3>你可能想了解</h3>
+                  <span class="caption"><BookOpen />{{ tr('求助指南 · 本地匹配') }}</span>
+                  <h3>{{ tr('你可能想了解') }}</h3>
                 </div>
               </div>
               <button class="aiGo" v-if="topicsForMe[0]" @click="aiRead(topicsForMe[0])">
-                <Sparkles />用 AI 摘选相关资料<ArrowRight />
+                <Sparkles />{{ tr('用 AI 摘选相关资料') }}<ArrowRight />
               </button>
               <button class="faq" v-for="g in topicsForMe" :key="g.id" @click="read(g)">
                 <span
-                  >{{ g.title }}<small>{{ g.source }}</small></span
+                  >{{ tr(g.title) }}<small>{{ tr(g.source) }}</small></span
                 ><ChevronRight />
               </button>
             </section>
           </details>
-          <div class="disclaimer">仅供求助参考，结束或刷新即清空。</div>
+          <div class="disclaimer">{{ tr('仅供求助参考，结束或刷新即清空。') }}</div>
         </div>
       </template>
 
@@ -1049,26 +1067,28 @@ onUnmounted(() => {
         <div class="wide supportHub">
           <button class="basic" @click="move(cameFrom)">
             <ArrowLeft />{{
-              cameFrom === 'chat'
-                ? '返回对话'
-                : cameFrom === 'result'
-                  ? '返回求助建议'
-                  : cameFrom === 'safety'
-                    ? '返回安全指引'
-                    : '返回首页'
+              tr(
+                cameFrom === 'chat'
+                  ? '返回对话'
+                  : cameFrom === 'result'
+                    ? '返回求助建议'
+                    : cameFrom === 'safety'
+                      ? '返回安全指引'
+                      : '返回首页',
+              )
             }}
           </button>
-          <h1>咨询与求助</h1>
-          <p>查找适合青少年的服务，或先了解怎么求助。搜索只在本机进行。</p>
-          <button v-if="assess(lookup) === 'urgent'" class="text currentWarning" @click="urgent">
-            <LifeBuoy />如果现在有危险，立即查看紧急帮助
+          <h1>{{ tr('咨询与求助') }}</h1>
+          <p>{{ tr('查找适合青少年的服务，或先了解怎么求助。搜索只在本机进行。') }}</p>
+          <button v-if="assess(cue(lookup)) === 'urgent'" class="text currentWarning" @click="urgent">
+            <LifeBuoy />{{ tr('如果现在有危险，立即查看紧急帮助') }}
           </button>
           <div class="filters">
             <label class="search"
               ><Search /><input
-                aria-label="搜索指南与机构"
+                :aria-label="tr('搜索指南与机构')"
                 v-model="lookup"
-                placeholder="搜索困扰、城市或机构"
+                :placeholder="tr('搜索困扰、城市或机构')"
                 maxlength="50"
                 type="search"
                 @input="resetGuide"
@@ -1077,35 +1097,35 @@ onUnmounted(() => {
             <label class="pickCity"
               ><MapPin />
               <select
-                aria-label="选择城市"
+                :aria-label="tr('选择城市')"
                 :value="city"
                 @change="selectCity(($event.target as HTMLSelectElement).value)"
               >
-                <option value="全部">全部城市</option>
-                <option v-for="c in [...cities, '其他地区']" :key="c">
-                  {{ c }}
+                <option value="全部">{{ tr('全部城市') }}</option>
+                <option v-for="c in [...cities, '其他地区']" :key="c" :value="c">
+                  {{ tr(c) }}
                 </option></select
               ><ChevronDown
             /></label>
             <label v-if="city !== '其他地区'" class="pickCity"
               ><Building2 />
-              <select aria-label="服务类型" v-model="kind">
-                <option value="全部">全部服务</option>
-                <option>心理咨询</option>
-                <option>儿少门诊</option></select
+              <select :aria-label="tr('服务类型')" v-model="kind">
+                <option value="全部">{{ tr('全部服务') }}</option>
+                <option value="心理咨询">{{ tr('心理咨询') }}</option>
+                <option value="儿少门诊">{{ tr('儿少门诊') }}</option></select
               ><ChevronDown
             /></label>
           </div>
           <section class="box guide" v-if="cards.length || !serviceQuery || !visiblePlaces.length">
             <div class="line">
-              <span class="caption"><BookOpen />求助指南</span>
+              <span class="caption"><BookOpen />{{ tr('求助指南') }}</span>
               <button v-if="!lookup && !expanded" class="text" @click="toggleGuides">
-                {{ moreGuides ? '收起' : '全部指南' }}<ChevronDown />
+                {{ tr(moreGuides ? '收起' : '全部指南') }}<ChevronDown />
               </button>
-              <button v-if="expanded" class="text" @click="resetGuide">收起<X /></button>
+              <button v-if="expanded" class="text" @click="resetGuide">{{ tr('收起') }}<X /></button>
             </div>
             <details v-if="!lookup && !expanded && moreGuides" class="shelfFold">
-              <summary>{{ group === '全部' ? '按主题浏览' : group }}<ChevronDown /></summary>
+              <summary>{{ tr(group === '全部' ? '按主题浏览' : group) }}<ChevronDown /></summary>
               <div class="shelves">
                 <button
                   v-for="name in ['全部', ...Object.keys(groups)]"
@@ -1113,87 +1133,94 @@ onUnmounted(() => {
                   :aria-pressed="group === name"
                   @click="chooseGroup(name)"
                 >
-                  {{ name }}
+                  {{ tr(name) }}
                 </button>
               </div>
             </details>
             <div v-if="lookingForPhq9" class="digest">
-              <span class="caption">PHQ-9 · 抑郁症状筛查</span>
+              <span class="caption">{{ tr('PHQ-9 · 抑郁症状筛查') }}</span>
               <p>
-                这 9 项记录过去两周的情况，总分范围是 0–27
-                分。筛查只能提供线索，不能确诊。无论总分多少，如果有伤害自己的念头，请现在就告诉可信任的大人，并尽快请专业人员帮助评估安全。
+                {{
+                  tr(
+                    '这 9 项记录过去两周的情况，总分范围是 0–27 分。筛查只能提供线索，不能确诊。无论总分多少，如果有伤害自己的念头，请现在就告诉可信任的大人，并尽快请专业人员帮助评估安全。',
+                  )
+                }}
               </p>
               <a class="text" :href="forms.phq9.url" target="_blank" rel="noreferrer noopener"
-                >青少年筛查研究<ExternalLink
+                >{{ tr('青少年筛查研究') }}<ExternalLink
               /></a>
             </div>
             <div v-if="lookup.trim() && snippets.length && !expanded" class="digest">
-              <span class="caption">根据公开资料整理</span>
+              <span class="caption">{{ tr('根据公开资料整理') }}</span>
               <div v-for="g in snippets" :key="g.id">
-                <p>{{ g.text }}</p>
+                <p>{{ tr(g.text) }}</p>
                 <a :href="g.url" class="text" target="_blank" rel="noopener noreferrer"
-                  >{{ g.source }}<ExternalLink
+                  >{{ tr(g.source) }}<ExternalLink
                 /></a>
               </div>
             </div>
             <article v-for="g in shownCards" :key="g.id">
               <button class="faq" :aria-expanded="expanded === g.id" @click="openGuide(g)">
-                {{ g.title }}<ChevronDown />
+                {{ tr(g.title) }}<ChevronDown />
               </button>
               <div v-if="expanded === g.id" class="answer">
                 <button v-if="!citations.length" class="text infer" @click="busy ? cancel() : assist(g)">
-                  <component :is="busy ? LoaderCircle : Sparkles" />{{ busy ? '取消摘选' : 'AI 摘选重点' }}
+                  <component :is="busy ? LoaderCircle : Sparkles" />{{
+                    tr(busy ? '取消摘选' : 'AI 摘选重点')
+                  }}
                 </button>
                 <div v-if="busy" class="pending" role="status">
-                  {{ local ? '千问正在本机阅读资料，不会外发内容…' : '正在准备资料…' }}
+                  {{ tr(local ? '千问正在本机阅读资料，不会外发内容…' : '正在准备资料…') }}
                 </div>
-                <p v-if="error" class="tiny" role="alert">{{ error }}</p>
+                <p v-if="error" class="tiny" role="alert">{{ tr(error) }}</p>
                 <div class="digest aiSelection" v-if="citations.length" aria-live="polite">
-                  <span class="caption"><Sparkles />{{ model }} · {{ local ? '本机摘选' : '在线摘选' }}</span>
+                  <span class="caption"
+                    ><Sparkles />{{ tr(model) }} · {{ tr(local ? '本机摘选' : '在线摘选') }}</span
+                  >
                   <div v-for="e in citations" :key="e.text" class="highlight">
-                    {{ e.text
+                    {{ tr(e.text)
                     }}<a :href="e.url" target="_blank" rel="noopener noreferrer"
-                      >{{ e.source }}<ExternalLink
+                      >{{ tr(e.source) }}<ExternalLink
                     /></a>
                     <button class="text saveFact" :aria-pressed="saved === e.text" @click="carry(e.text)">
                       <Check v-if="saved === e.text" /><BookOpen v-else />{{
-                        saved === e.text ? '已选，点击移除' : saved ? '改带这段去咨询' : '带这段去咨询'
+                        tr(saved === e.text ? '已选，点击移除' : saved ? '改带这段去咨询' : '带这段去咨询')
                       }}
                     </button>
                   </div>
                   <button class="primary goNext" @click="goServices">
-                    {{ saved ? '带着资料查看机构' : '查看下方机构' }}<ArrowRight />
+                    {{ tr(saved ? '带着资料查看机构' : '查看下方机构') }}<ArrowRight />
                   </button>
                 </div>
                 <p v-for="fact in g.facts" :key="fact" v-show="!excerpt.includes(fact)">
-                  {{ fact }}
+                  {{ tr(fact) }}
                 </p>
                 <a
                   v-if="g.facts.some((f) => !excerpt.includes(f))"
                   :href="g.url"
                   rel="noopener noreferrer"
                   target="_blank"
-                  >{{ g.source }}<ExternalLink
+                  >{{ tr(g.source) }}<ExternalLink
                 /></a>
               </div>
             </article>
-            <p v-if="!cards.length">还没收录这个问题。你可以换个词试试，或者直接联系专业人员。</p>
+            <p v-if="!cards.length">{{ tr('还没收录这个问题。你可以换个词试试，或者直接联系专业人员。') }}</p>
 
             <button
               v-if="(expanded || lookup || moreGuides) && !citations.length"
               class="text hubJump"
               @click="goServices"
             >
-              查看咨询机构<ArrowRight />
+              {{ tr('查看咨询机构') }}<ArrowRight />
             </button>
           </section>
           <div class="line hubList" id="serviceList">
-            <h2>咨询机构</h2>
-            <small>覆盖 {{ cities.length }} 个城市</small>
+            <h2>{{ tr('咨询机构') }}</h2>
+            <small>{{ tr('覆盖') }} {{ cities.length }} {{ tr('个城市') }}</small>
           </div>
           <div class="carried" v-if="saved">
-            <span><BookOpen />已带上 1 段资料，导出前可勾选</span
-            ><button class="text" @click="saved = ''">移除</button>
+            <span><BookOpen />{{ tr('已带上 1 段资料，导出前可勾选') }}</span
+            ><button class="text" @click="saved = ''">{{ tr('移除') }}</button>
           </div>
           <div
             class="matchNote"
@@ -1204,7 +1231,7 @@ onUnmounted(() => {
               visiblePlaces.some((p) => p.category === preferred)
             "
           >
-            {{ matchReason }}，优先展示{{ preferred }}。你也可以选择其他服务。
+            {{ tr(matchReason) }}{{ tr('，优先展示') }}{{ tr(preferred) }}{{ tr('。你也可以选择其他服务。') }}
           </div>
           <div
             class="matchNote"
@@ -1212,63 +1239,73 @@ onUnmounted(() => {
           >
             {{
               visiblePlaces.some((p) => p.category === chatPlan.kind)
-                ? '按你提到的需求，先看' + chatPlan.kind + '。'
-                : '这里暂未收录' + chatPlan.kind + '，以下是其他类型的服务。'
+                ? tr('按你提到的需求，先看') + tr(chatPlan.kind) + tr('。')
+                : tr('这里暂未收录') + tr(chatPlan.kind) + tr('，以下是其他类型的服务。')
             }}
-            请向机构确认接诊年龄和陪同要求。
+            {{ tr('请向机构确认接诊年龄和陪同要求。') }}
           </div>
           <div class="serviceCount" v-if="visiblePlaces.length">
-            {{ city === '全部' ? '全部城市' : city }} · {{ visiblePlaces.length }} 条服务
+            {{ tr(city === '全部' ? '全部城市' : city) }} · {{ visiblePlaces.length }} {{ tr('条服务') }}
           </div>
           <div class="places" v-if="visiblePlaces.length">
             <article class="box place" v-for="place in visiblePlaces" :key="place.name">
               <div class="line">
-                <span class="caption"><MapPin />{{ place.city }}</span
-                ><span class="badge">{{ place.category }}</span>
+                <span class="caption"><MapPin />{{ tr(place.city) }}</span
+                ><span class="badge">{{ tr(place.category) }}</span>
               </div>
-              <h3>{{ place.name }}</h3>
-              <strong>{{ place.unit }}</strong>
-              <p>{{ place.description }}</p>
-              <div class="whyPlace" v-if="turns.length"><Sparkles />{{ explain(place, chatPlan) }}</div>
+              <h3>{{ tr(place.name) }}</h3>
+              <strong>{{ tr(place.unit) }}</strong>
+              <p>{{ tr(place.description) }}</p>
+              <div class="whyPlace" v-if="turns.length"><Sparkles />{{ tr(explain(place, chatPlan)) }}</div>
               <details>
-                <summary>怎么联系<ChevronDown /></summary>
-                <p>{{ place.how }}</p>
-                <p>可以先问：“接待我这个年龄吗？需要谁陪同？费用和保密范围是怎样的？”</p>
+                <summary>{{ tr('怎么联系') }}<ChevronDown /></summary>
+                <p>{{ tr(place.how) }}</p>
+                <p>{{ tr('可以先问：“接待我这个年龄吗？需要谁陪同？费用和保密范围是怎样的？”') }}</p>
               </details>
               <div class="sources">
                 <a :href="place.url" rel="noreferrer noopener" target="_blank"
-                  >查看官方介绍<ExternalLink
+                  >{{ tr('查看官方介绍') }}<ExternalLink
                 /></a>
                 <a v-if="place.booking" :href="place.booking" rel="noreferrer noopener" target="_blank"
-                  >{{ '预约流程' }}<ArrowUpRight
+                  >{{ tr('预约流程') }}<ArrowUpRight
                 /></a>
               </div>
-              <button class="transferBtn" @click="refer(place)">准备转介<ArrowRight /></button>
+              <button class="transferBtn" @click="refer(place)">{{ tr('准备转介') }}<ArrowRight /></button>
             </article>
             <aside v-if="visiblePlaces.length === 1" class="placeHelp">
-              <h3>第一次联系，可以这样问</h3>
+              <h3>{{ tr('第一次联系，可以这样问') }}</h3>
               <p>
-                “你好，我想预约一次青少年{{
-                  visiblePlaces[0].category === '心理咨询' ? '心理咨询' : '门诊'
-                }}。请问接待我这个年龄吗？需要谁陪我一起去？”
+                {{ tr('“你好，我想预约一次青少年')
+                }}{{ tr(visiblePlaces[0].category === '心理咨询' ? '心理咨询' : '门诊')
+                }}{{ tr('。请问接待我这个年龄吗？需要谁陪我一起去？”') }}
               </p>
-              <button class="text" @click="prepareOpening"><MessageCircle />先请信任的大人陪我</button>
+              <button class="text" @click="prepareOpening">
+                <MessageCircle />{{ tr('先请信任的大人陪我') }}
+              </button>
             </aside>
           </div>
           <div class="box fallback" v-else>
             <h2>
-              {{ city === '其他地区' ? '没有收录你所在的城市？' : '没有找到相符的机构' }}
+              {{ tr(city === '其他地区' ? '没有收录你所在的城市？' : '没有找到相符的机构') }}
             </h2>
             <p>
-              可以请信任的老师帮你找学校心理辅导室，或和安全的成年人一起在当地卫健部门、儿童医院官网查找“儿童青少年心理门诊”。先确认接诊年龄、是否需要监护人陪同和费用。
+              {{
+                tr(
+                  '可以请信任的老师帮你找学校心理辅导室，或和安全的成年人一起在当地卫健部门、儿童医院官网查找“儿童青少年心理门诊”。先确认接诊年龄、是否需要监护人陪同和费用。',
+                )
+              }}
             </p>
             <button v-if="city !== '其他地区'" class="text" @click="clearFilters">
-              查看本市全部服务<ChevronRight />
+              {{ tr('查看本市全部服务') }}<ChevronRight />
             </button>
-            <button class="primary" @click="prepareOpening">准备一句开场白<ArrowRight /></button>
+            <button class="primary" @click="prepareOpening">{{ tr('准备一句开场白') }}<ArrowRight /></button>
           </div>
           <p class="tiny">
-            开放时间和预约以机构最新通知为准。外部页面由机构或政府运营，心屿不会附带你的回答或代为预约。
+            {{
+              tr(
+                '开放时间和预约以机构最新通知为准。外部页面由机构或政府运营，心屿不会附带你的回答或代为预约。',
+              )
+            }}
           </p>
         </div></template
       >
@@ -1277,20 +1314,24 @@ onUnmounted(() => {
         <div class="content safety">
           <section class="box">
             <LifeBuoy class="ring" />
-            <h2>先让自己安全下来</h2>
-            <p>如果你或别人正面临危险，请立即联系当地紧急服务，不要等网上回复。</p>
-            <strong>在中国大陆</strong>
+            <h2>{{ tr('先让自己安全下来') }}</h2>
+            <p>{{ tr('如果你或别人正面临危险，请立即联系当地紧急服务，不要等网上回复。') }}</p>
+            <strong>{{ tr('在中国大陆') }}</strong>
             <div class="actions">
-              <a class="primary" href="tel:120"><Phone />120 医疗急救</a
-              ><a class="secondary" href="tel:110"><Phone />110 报警</a>
+              <a class="primary" href="tel:120"><Phone />{{ tr('120 医疗急救') }}</a
+              ><a class="secondary" href="tel:110"><Phone />{{ tr('110 报警') }}</a>
             </div>
-            <p>在其他地区，请拨当地紧急号码。</p>
+            <p>{{ tr('在其他地区，请拨当地紧急号码。') }}</p>
             <p>
-              如果可以，去有安全大人在的地方，远离可能伤到你的物品。可以找信任的老师、亲戚或其他能保护你的人，直接给对方看这句话。
+              {{
+                tr(
+                  '如果可以，去有安全大人在的地方，远离可能伤到你的物品。可以找信任的老师、亲戚或其他能保护你的人，直接给对方看这句话。',
+                )
+              }}
             </p>
-            <blockquote>“我担心自己现在不安全。请留在我身边，陪我一起找帮助。”</blockquote>
-            <p class="tiny">问答已停止并清空。心屿没有联系任何人，也不能提供紧急救援。</p>
-            <button class="basic" @click="home">结束并返回首页</button>
+            <blockquote>{{ tr('“我担心自己现在不安全。请留在我身边，陪我一起找帮助。”') }}</blockquote>
+            <p class="tiny">{{ tr('问答已停止并清空。心屿没有联系任何人，也不能提供紧急救援。') }}</p>
+            <button class="basic" @click="home">{{ tr('结束并返回首页') }}</button>
           </section>
         </div>
       </template>
@@ -1303,144 +1344,188 @@ onUnmounted(() => {
       @click.self="close"
     >
       <section>
-        <button class="dialogClose" aria-label="关闭" @click="close">
+        <button class="dialogClose" :aria-label="tr('关闭')" @click="close">
           <X />
         </button>
         <template v-if="popup === 'tools'">
-          <h2 id="toolsTitle">此刻需要什么？</h2>
+          <h2 id="toolsTitle">{{ tr('此刻需要什么？') }}</h2>
           <div class="toolList">
-            <button aria-label="专业心理问卷" @click="openScreen()">
-              <ClipboardList /><span>专业心理问卷<small>PHQ-9 · GAD-7</small></span
+            <button :aria-label="tr('专业心理问卷')" @click="openScreen()">
+              <ClipboardList /><span>{{ tr('专业心理问卷') }}<small>PHQ-9 · GAD-7</small></span
               ><ChevronRight />
             </button>
-            <button aria-label="咨询与求助" @click="chatDirectory">
-              <MapPin /><span>咨询与求助<small>查找机构和求助指南</small></span
+            <button :aria-label="tr('咨询与求助')" @click="chatDirectory">
+              <MapPin /><span
+                >{{ tr('咨询与求助') }}<small>{{ tr('查找机构和求助指南') }}</small></span
               ><ChevronRight />
             </button>
           </div>
         </template>
         <template v-if="popup === 'settings'">
-          <h2>对话与隐私</h2>
+          <h2>{{ tr('对话与隐私') }}</h2>
           <div class="toolList">
-            <button aria-label="本机" :aria-pressed="!remote" @click="useLocal">
-              <LockKeyhole /><span>仅在本机对话<small>千问 3.5 · 默认不保存聊天</small></span
+            <button :aria-label="tr('本机')" :aria-pressed="!remote" @click="useLocal">
+              <LockKeyhole /><span
+                >{{ tr('仅在本机对话') }}<small>{{ tr('千问 3.5 · 默认不保存聊天') }}</small></span
               ><Check v-if="!remote" />
             </button>
-            <button aria-label="云端深聊" :aria-pressed="remote" @click="remote ? close() : requestCloud()">
-              <Cloud /><span>云端深聊<small>智谱 GLM-4.7-Flash · 需单独授权</small></span
+            <button
+              :aria-label="tr('云端深聊')"
+              :aria-pressed="remote"
+              @click="remote ? close() : requestCloud()"
+            >
+              <Cloud /><span
+                >{{ tr('云端深聊') }}<small>{{ tr('智谱 GLM-4.7-Flash · 需单独授权') }}</small></span
               ><Check v-if="remote" /><ChevronRight v-else />
             </button>
-            <button @click="show('privacy')"><ShieldCheck /><span>隐私说明</span><ChevronRight /></button>
+            <button @click="show('privacy')">
+              <ShieldCheck /><span>{{ tr('隐私说明') }}</span
+              ><ChevronRight />
+            </button>
           </div>
         </template>
         <template v-if="popup === 'end'">
-          <h2>结束这次对话？</h2>
-          <p>聊天和草稿将会清空。已保存的时光笺会保留并锁定。</p>
+          <h2>{{ tr('结束这次对话？') }}</h2>
+          <p>{{ tr('聊天和草稿将会清空。已保存的时光笺会保留并锁定。') }}</p>
           <div class="actions">
-            <button class="secondary" @click="close">继续对话</button
-            ><button class="primary" @click="home">结束并清空</button>
+            <button class="secondary" @click="close">{{ tr('继续对话') }}</button><button
+              class="primary"
+              @click="home"
+            >
+              {{ tr('结束并清空') }}
+            </button>
           </div>
         </template>
         <template v-if="popup === 'cloud'">
           <div class="cloudAccess">
             <p v-if="linked" class="ksNotice">
-              切换后将停止使用已选的本机时光笺。如需云端使用，请重新选择并单独授权。
+              {{ tr('切换后将停止使用已选的本机时光笺。如需云端使用，请重新选择并单独授权。') }}
             </p>
             <div class="accessMark"><Cloud /><Sparkles /></div>
-            <span class="eyebrow">智谱 · GLM-4.7-Flash</span>
-            <h2>这次用云端聊聊？</h2>
+            <span class="eyebrow">{{ tr('智谱 · GLM-4.7-Flash') }}</span>
+            <h2>{{ tr('这次用云端聊聊？') }}</h2>
             <p>
-              云端会结合你说过的细节和公开心理支持资料来回应。开启后，每次发送都会把以下内容交给智谱开放平台处理。
+              {{
+                tr(
+                  '云端会结合你说过的细节和公开心理支持资料来回应。开启后，每次发送都会把以下内容交给智谱开放平台处理。',
+                )
+              }}
             </p>
             <div class="dataNote">
-              <span><MessageCircle />开场、最近四轮云端对话及相关公开资料</span>
-              <span><BookOpen />更早的云端发言最多选取四段本人原话，每段至多 112 字</span>
-              <small>问卷主题需另行授权。本机聊天记录、问卷分数、逐题作答和转介单不会自动发送。</small>
+              <span><MessageCircle />{{ tr('开场、最近四轮云端对话及相关公开资料') }}</span>
+              <span><BookOpen />{{ tr('更早的云端发言最多选取四段本人原话，每段至多 112 字') }}</span>
+              <small>{{
+                tr('问卷主题需另行授权。本机聊天记录、问卷分数、逐题作答和转介单不会自动发送。')
+              }}</small>
               <details>
-                <summary>预览本次文字<ChevronDown /></summary>
-                <p>开场 · {{ cloudPreview.opening }}</p>
+                <summary>{{ tr('预览本次文字') }}<ChevronDown /></summary>
+                <p>{{ tr('开场 ·') }} {{ tr(cloudPreview.opening) }}</p>
                 <p>
-                  消息 ·
+                  {{ tr('消息 ·') }}
                   {{
                     careFor(draft) || guard(draft) !== 'ok'
-                      ? '这条消息只在本机处理。'
+                      ? tr('这条消息只在本机处理。')
                       : draft.trim()
                         ? cloudPreview.lines.at(-1)
-                        : '这里将使用你随后发送的文字。'
+                        : tr('这里将使用你随后发送的文字。')
                   }}
                 </p>
               </details>
             </div>
             <p class="fineprint">
-              基础遮盖无法保证匿名。请勿输入姓名、学校或联系方式。云端处理和留存受服务商政策约束。切回本机或结束后将停止后续发送。
+              {{
+                tr(
+                  '基础遮盖无法保证匿名。请勿输入姓名、学校或联系方式。云端处理和留存受服务商政策约束。切回本机或结束后将停止后续发送。',
+                )
+              }}
             </p>
             <button class="primary" :disabled="cloudStatus !== 'available'" @click="useCloud">
               <LoaderCircle v-if="cloudStatus === 'checking'" /><CloudOff
                 v-else-if="cloudStatus === 'missing'"
               /><Cloud v-else />
               {{
-                cloudStatus === 'available'
-                  ? '同意并开启本次云端对话'
-                  : cloudStatus === 'checking'
-                    ? '正在检查连接…'
-                    : '云端未就绪，请使用本机'
+                tr(
+                  cloudStatus === 'available'
+                    ? '同意并开启本次云端对话'
+                    : cloudStatus === 'checking'
+                      ? '正在检查连接…'
+                      : '云端未就绪，请使用本机',
+                )
               }}
             </button>
-            <button class="basic stayLocal" @click="close">继续使用本机</button>
+            <button class="basic stayLocal" @click="close">{{ tr('继续使用本机') }}</button>
           </div>
         </template>
         <template v-if="popup === 'privacy'">
           <ShieldCheck class="ring" />
-          <h2>你的回答由你决定</h2>
+          <h2>{{ tr('你的回答由你决定') }}</h2>
           <p>
-            这个青少年空间不要求登录。聊天内容默认不写入浏览器存储或本机服务日志。刷新或结束本次会话会清空聊天并锁定时光笺。手动确认保存的片段会在此浏览器加密保留，直到你修改、删除或清除网站数据。解锁后还需单独授权，模型才能使用选中的片段。
+            {{
+              tr(
+                '这个青少年空间不要求登录。聊天内容默认不写入浏览器存储或本机服务日志。刷新或结束本次会话会清空聊天并锁定时光笺。手动确认保存的片段会在此浏览器加密保留，直到你修改、删除或清除网站数据。解锁后还需单独授权，模型才能使用选中的片段。',
+              )
+            }}
           </p>
           <p>
-            默认由本机千问 3.5 读取开场、最近四轮对话与最多四段更早的本人原话。你可主动切换到智谱
-            GLM-4.7-Flash。确认后，发送消息会把开场、最近四轮云端对话、最多四段更早的云端本人原话和相关公开资料交给智谱。可在「本次回顾」里查看并重新开始。问卷主题需另行授权。切回本机即可停止后续云端发送。服务商的处理和留存由其政策决定。基础遮盖无法保证匿名，请勿输入身份或联系方式。
+            {{
+              tr(
+                '默认由本机千问 3.5 读取开场、最近四轮对话与最多四段更早的本人原话。你可主动切换到智谱 GLM-4.7-Flash。确认后，发送消息会把开场、最近四轮云端对话、最多四段更早的云端本人原话和相关公开资料交给智谱。可在「本次回顾」里查看并重新开始。问卷主题需另行授权。切回本机即可停止后续云端发送。服务商的处理和留存由其政策决定。基础遮盖无法保证匿名，请勿输入身份或联系方式。',
+              )
+            }}
           </p>
           <p>
-            安全确认在本页完成。保护话题不自动传给云端。本机模式确认安全后，千问可参考话题类别和你随后分享的普通对话。问卷可在开始前关闭主动回应。本机默认开启，云端需要另行勾选。开启后，最多两个主题、频率概况与生活影响会用于开场和随后三轮。可在「本次回顾」停止附带。已经生成的回复仍属于聊天记录。逐题答案、分数、机构选择和沟通单不会自动交给云端。指南的在线摘选另行授权。AI
-            可能出错，不能代替专业评估。
+            {{
+              tr(
+                '安全确认在本页完成。保护话题不自动传给云端。本机模式确认安全后，千问可参考话题类别和你随后分享的普通对话。问卷可在开始前关闭主动回应。本机默认开启，云端需要另行勾选。开启后，最多两个主题、频率概况与生活影响会用于开场和随后三轮。可在「本次回顾」停止附带。已经生成的回复仍属于聊天记录。逐题答案、分数、机构选择和沟通单不会自动交给云端。指南的在线摘选另行授权。AI 可能出错，不能代替专业评估。',
+              )
+            }}
           </p>
           <p>
-            你主动复制或下载后，文字可能保留在剪贴板或文件中。机构网站在新页面打开，可能有自己的隐私规则。
+            {{
+              tr(
+                '你主动复制或下载后，文字可能保留在剪贴板或文件中。机构网站在新页面打开，可能有自己的隐私规则。',
+              )
+            }}
           </p>
-          <button class="primary" @click="home">清空本次内容并返回首页</button>
+          <button class="primary" @click="home">{{ tr('清空本次内容并返回首页') }}</button>
         </template>
         <template v-if="popup === 'script'">
-          <h2>可以这样开口</h2>
-          <p>选一位让你安心的大人，改成你习惯的说法。只有你能决定要不要发。</p>
+          <h2>{{ tr('可以这样开口') }}</h2>
+          <p>{{ tr('选一位让你安心的大人，改成你习惯的说法。只有你能决定要不要发。') }}</p>
           <textarea
-            aria-label="开场白"
+            :aria-label="tr('开场白')"
             v-model="script"
             maxlength="500"
             @input="copied = false"
             spellcheck="false"
           ></textarea>
-          <button v-if="assess(script) === 'urgent'" class="text currentWarning" @click="urgent">
-            <LifeBuoy />立即查看紧急帮助
+          <button v-if="assess(cue(script)) === 'urgent'" class="text currentWarning" @click="urgent">
+            <LifeBuoy />{{ tr('立即查看紧急帮助') }}
           </button>
           <button class="primary" :disabled="!script.trim()" @click="copyText(script)">
-            <component :is="copied ? Check : Copy" />{{ copied ? '已复制' : '复制这段话' }}
+            <component :is="copied ? Check : Copy" />{{ tr(copied ? '已复制' : '复制这段话') }}
           </button>
         </template>
         <template v-if="popup === 'consent' && selected">
-          <h2>在线摘选这条公开指南？</h2>
+          <h2>{{ tr('在线摘选这条公开指南？') }}</h2>
           <p>
-            将发送下面的标准问题和对应的公开段落给
-            {{ host }}（{{ model }}）。服务方可能留存请求。不会附带你的搜索词、回答或其他记录。
+            {{ tr('将发送下面的标准问题和对应的公开段落给') }} {{ tr(host) }}（{{ tr(model)
+            }}{{ tr('）。服务方可能留存请求。不会附带你的搜索词、回答或其他记录。') }}
           </p>
-          <blockquote>{{ selected.title }}</blockquote>
+          <blockquote>{{ tr(selected.title) }}</blockquote>
           <details>
-            <summary>查看将发送的公开段落<ChevronDown /></summary>
+            <summary>{{ tr('查看将发送的公开段落') }}<ChevronDown /></summary>
             <p v-for="f in evidenceFor(selected.id)" :key="f.text">
-              {{ f.text }}
+              {{ tr(f.text) }}
             </p>
           </details>
           <div class="actions">
-            <button class="secondary" @click="close">留在本地</button
-            ><button class="primary" @click="assist(selected, true)">同意本次发送</button>
+            <button class="secondary" @click="close">{{ tr('留在本地') }}</button><button
+              class="primary"
+              @click="assist(selected, true)"
+            >
+              {{ tr('同意本次发送') }}
+            </button>
           </div>
         </template>
       </section>

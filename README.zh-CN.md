@@ -29,11 +29,13 @@
 
 ## 官网与在线体验
 
-官网和在线体验默认显示中文。点击右上角的「EN」或「中文」即可切换语言，当前对话、草稿和沟通单勾选会保留。也可以直接分享[英文官网](https://fsiaonma.github.io/elpis-mindscape/?lang=en)或[英文体验](https://fsiaonma.github.io/elpis-mindscape/demo/?lang=en)。本地完整应用仍为中文。
+官网和在线体验默认显示中文。点击顶部的「EN」或「中文」即可切换语言，当前对话、草稿和沟通单勾选会保留。也可以直接分享[英文官网](https://fsiaonma.github.io/elpis-mindscape/?lang=en)或[英文体验](https://fsiaonma.github.io/elpis-mindscape/demo/?lang=en)。本地完整应用仍为中文。
 
-GitHub Pages 用虚构案例展示七步交互，可以选择倾诉或拟一段开场白，查看问卷反馈、建议出处、匹配机构，勾选愿意放进沟通单的内容。可以替小禾打字或点建议句，按 Enter 发送，Shift + Enter 换行。示例通过浏览器内的规则选择预写回复，只在当前页面保留对话，刷新或点「重新开始」清空。请用虚构文字。示例不调用模型、不提交预约。真实模型在本机运行的完整应用中启用。
+在线体验直接加载本地青少年版的 [Youth.vue](app/pages/Youth.vue)。试着输入「快考试了，我有点紧张」，点「＋ → 专业心理问卷」做一份虚构的 GAD-7，回到原对话看反馈。再从「＋ → 咨询与求助」选择城市和服务，摘选资料并准备沟通单。
 
-官网源码在 `site/`。执行 `npm run build:pages` 即可生成静态目录 `dist/pages/`，使用 Node.js 22.13+ 即可单独构建，22.12 需要先执行 `npm ci`。安装项目依赖和 Chrome 后可用 `npm run verify:pages` 验证本机预览，用 `node scripts/pages-browser.cjs --live` 检查已发布页面。GitHub Actions 只发布静态文件清单。仓库设置中的 Pages 来源为 GitHub Actions。
+两个对话模式和资料摘选均使用[模拟接口](site/demo/api.ts)。聊天、作答和时光笺只在本页内存中暂存，刷新或离开即清空。请只用虚构资料和临时口令。问卷计分、资料检索和机构目录与本地版共用，英文问卷仅作交互演示。应用不会代为预约，复制或下载的文件需自行保管。
+
+GitHub Actions 使用 Node.js 24，执行 `npm ci --ignore-scripts` 和 `npm run build:pages`，只发布 `dist/pages/`。安装 Chrome 后可用 `npm run verify:pages` 验证本机预览，用 `node scripts/pages-browser.cjs --live` 检查已发布页面。
 
 ## 体验一次隔天回访
 
