@@ -1,0 +1,127 @@
+[
+  {
+    "id": "mind.extract",
+    "purpose": "授权后逐字提取",
+    "contract": "单次授权 → 已验证的原文片段",
+    "implementation": "app/modules/mind/model.ts#readEntry",
+    "entries": [
+      "app/modules/mind/mind.module.ts"
+    ],
+    "skills": [
+      "read-entry"
+    ],
+    "rules": "sdd/mvp/spec.md",
+    "evidence": "sdd/mvp/spec.md#decision",
+    "verify": "scripts/business.cjs",
+    "analysis": {
+      "sources": [
+        "app/domain",
+        "app/modules",
+        "app/skills",
+        "app/agents"
+      ],
+      "knowledge": [
+        {
+          "category": "business_rule",
+          "title": "最小发送",
+          "quote": "在线逐次授权只传当前新输入，不附带旧记录"
+        }
+      ]
+    }
+  },
+  {
+    "id": "mind.export",
+    "purpose": "用户自行选择的咨询提纲",
+    "contract": "已确认且勾选 → lines, body",
+    "implementation": "app/domain/journal.ts#project",
+    "entries": [
+      "app/pages/App.vue"
+    ],
+    "skills": [],
+    "rules": "sdd/mvp/spec.md",
+    "evidence": "sdd/mvp/spec.md#decision",
+    "verify": "scripts/business.cjs"
+  },
+  {
+    "id": "youth.guide",
+    "purpose": "从公开指南中摘选原文",
+    "contract": "公开问题编号与当次授权 → 经过验证的段落",
+    "implementation": "app/skills/guide.skill.ts#summarize",
+    "skills": [
+      "find-guide"
+    ],
+    "entries": [
+      "app/pages/Youth.vue"
+    ],
+    "rules": "sdd/youth/spec.md",
+    "evidence": "sdd/youth/spec.md#decision",
+    "verify": "scripts/business.cjs"
+  },
+  {
+    "id": "youth.route",
+    "purpose": "青少年本地支持分流",
+    "contract": "自选回答 → 求助路径",
+    "implementation": "app/domain/youth.ts#route",
+    "skills": [],
+    "entries": [
+      "app/pages/Youth.vue"
+    ],
+    "rules": "sdd/youth/spec.md",
+    "evidence": "sdd/youth/spec.md#decision",
+    "verify": "scripts/business.cjs"
+  },
+  {
+    "id": "youth.score",
+    "purpose": "青少年问卷本机计分",
+    "contract": "量表及完整作答 → 自填总分与进一步评估提示",
+    "implementation": "app/domain/bridge.ts#score",
+    "skills": [],
+    "entries": [
+      "app/pages/Screening.vue"
+    ],
+    "rules": "sdd/youth/spec.md",
+    "evidence": "sdd/youth/spec.md#decision",
+    "verify": "scripts/business.cjs"
+  },
+  {
+    "id": "youth.referral",
+    "purpose": "准备初次咨询沟通单",
+    "contract": "机构、可用字段及已勾选的文字 → 本人核对的沟通单",
+    "implementation": "app/domain/bridge.ts#buildSlip",
+    "skills": [],
+    "entries": [
+      "app/pages/Referral.vue"
+    ],
+    "rules": "sdd/youth/spec.md",
+    "evidence": "sdd/youth/spec.md#decision",
+    "verify": "scripts/business.cjs"
+  },
+  {
+    "id": "youth.dialogue",
+    "purpose": "结合双向对话与检索资料生成回应并核验引用",
+    "contract": "本机或显式授权的云端开场、最近四轮对话和最多四段本人原话 → 自由生成的回复和可核对的可选引用",
+    "implementation": "app/domain/generation.ts#checked",
+    "skills": [],
+    "entries": [
+      "app/pages/Conversation.vue",
+      "app/pages/Youth.vue"
+    ],
+    "rules": "sdd/youth/spec.md",
+    "evidence": "sdd/youth/spec.md#decision",
+    "verify": "scripts/business.cjs"
+  },
+  {
+    "id": "youth.keepsake",
+    "purpose": "加密保存经逐条确认的个人片段并限定回访授权",
+    "contract": "本人选择的最多三张笺和当前模式 → 相对日期、自选感受、遮盖后的文字及独立授权范围",
+    "implementation": "app/domain/keepsake.ts#selectHistory",
+    "skills": [],
+    "entries": [
+      "app/pages/Keepsakes.vue",
+      "app/pages/Youth.vue"
+    ],
+    "rules": "sdd/youth/spec.md",
+    "evidence": "sdd/youth/spec.md#decision",
+    "verify": "scripts/business.cjs"
+  }
+]

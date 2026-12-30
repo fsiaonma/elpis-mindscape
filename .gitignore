@@ -1,0 +1,14 @@
+node_modules/
+dist/
+app/public/
+data/
+logs/
+.env
+.env.*
+!.env.example
+.test-run/
+.DS_Store
+.elpis/
+
+# Workspace-only launch instructions
+sdd/mvp/original-launch-prompt.md

@@ -1,0 +1,52 @@
+{
+  "name": "elpis-mindscape",
+  "private": true,
+  "version": "0.1.0",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "dependencies": {
+    "@fsiaonma/elpis": "3.0.0",
+    "@nestjs/common": "^12.8.0",
+    "lucide-vue-next": "^1.0.0",
+    "md5": "^2.3.0",
+    "node-llama-cpp": "3.22.5",
+    "vue": "^3.5.48",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/md5": "^2.3.6",
+    "@types/node": "^22.20.8",
+    "playwright-core": "^1.66.1",
+    "prettier": "^3.10.3",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.4.3"
+  },
+  "scripts": {
+    "test": "npm run compile && node --test tests/*.test.cjs",
+    "compile": "tsc -p tsconfig.json",
+    "build": "npm run compile && vue-tsc -p tsconfig.ui.json && node build.js",
+    "dev": "npm run build && node server.js",
+    "start": "node server.js",
+    "verify:business": "npm run compile && node scripts/business.cjs",
+    "verify:browser": "node scripts/browser.cjs",
+    "verify:online-flow": "node scripts/online-flow.cjs",
+    "verify:youth": "node scripts/youth-browser.cjs",
+    "verify:bridge": "node scripts/bridge-browser.cjs",
+    "model:install": "sh scripts/get-model.sh",
+    "verify:live": "node scripts/live-rag.cjs",
+    "verify:dialogue": "node scripts/dialogue-browser.cjs",
+    "verify:cloud": "node scripts/cloud-browser.cjs",
+    "verify:continuity": "node scripts/continuity-browser.cjs",
+    "verify:keepsake": "node scripts/keepsake-browser.cjs",
+    "verify:keepsake-privacy": "node scripts/keepsake-privacy.cjs",
+    "verify:shore": "node scripts/shore-browser.cjs",
+    "verify:entry": "node scripts/entry-browser.cjs",
+    "verify:follow": "node scripts/follow-browser.cjs",
+    "verify:follow-privacy": "node scripts/follow-privacy.cjs",
+    "verify:care": "node scripts/care-browser.cjs",
+    "build:pages": "node scripts/pages.cjs",
+    "verify:pages": "npm run build:pages && node scripts/pages-browser.cjs"
+  }
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#fbf9f1" />
+    <title>放学后的那幅画 · 心屿使用示例</title>
+    <meta name="description" content="跟随小禾的虚构经历，体验一次倾诉、问卷反馈、查阅资料与咨询准备。" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon.png" />
+    <link rel="icon" type="image/svg+xml" sizes="any" href="../icon.svg" />
+    <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
+    <link rel="stylesheet" href="../style.css" />
+    <link rel="stylesheet" href="./demo.css" />
+    <script defer src="./demo.js"></script>
+  </head>
+  <body>
+    <header class="wrap">
+      <a class="brand" href="../"><img src="../icon.svg" width="38" height="38" alt="" />心屿</a>
+      <nav aria-label="示例导航"><a href="../">返回官网</a><a href="../#start">本地运行 ↗</a></nav>
+    </header>
+    <main class="wrap">
+      <div class="story">
+        <div class="overline"><i></i> 使用示例</div>
+        <h1>放学后的那幅画</h1>
+        <p>小禾，15 岁。午休时，有人把画本里的画贴到了黑板上，几个同学围着笑。</p>
+        <p class="notice">虚构情境 · 预写对话 · 无需填写个人信息</p>
+      </div>
+      <section aria-label="互动演示">
+        <div class="progress">
+          <button id="back" aria-label="上一步">← 上一步</button><span id="counter"></span
+          ><button id="reset">重新开始</button>
+        </div>
+        <div id="track" aria-hidden="true"></div>
+        <div id="stage" aria-live="polite" aria-atomic="true"></div>
+        <div id="actions"></div>
+        <noscript
+          >请开启 JavaScript 体验互动示例，或阅读<a
+            class="link"
+            href="https://github.com/fsiaonma/elpis-mindscape/blob/main/EXAMPLE.md"
+            >文字版示例</a
+          >。</noscript
+        >
+      </section>
+    </main>
+    <footer class="wrap">
+      <p>
+        示例仅展示产品用法，不能替代心理咨询或紧急救援。若有即时危险，请立即联系当地紧急服务或身边能保护你的大人。
+      </p>
+    </footer>
+  </body>
+</html>
