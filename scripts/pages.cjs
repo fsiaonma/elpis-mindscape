@@ -14,6 +14,7 @@ for (const file of [
   'index.html',
   'style.css',
   'home.js',
+  'locale.js',
   'demo/index.html',
   'demo/demo.js',
   'demo/demo.css',

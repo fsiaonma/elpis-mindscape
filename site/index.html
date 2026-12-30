@@ -5,39 +5,56 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf7ee" />
     <meta name="referrer" content="no-referrer" />
-    <title>心屿 Mindscape — 青少年的 AI 心理支持助手</title>
+    <title data-en="心屿 Mindscape — AI emotional support for teens">
+      心屿 Mindscape — 青少年的 AI 心理支持助手
+    </title>
     <meta
       name="description"
+      data-en-content="Explore feelings with AI, try an optional questionnaire and find support by city. Try the interactive story or run Mindscape locally."
       content="心屿通过 AI 对话和可选的心理问卷，陪青少年梳理情绪、按城市查找心理咨询机构，准备第一次咨询。在线体验虚构案例，或在本地运行完整应用。"
     />
-    <meta property="og:title" content="心屿 Mindscape — 青少年的 AI 心理支持助手" />
+    <meta
+      property="og:title"
+      data-en-content="心屿 Mindscape — AI emotional support for teens"
+      content="心屿 Mindscape — 青少年的 AI 心理支持助手"
+    />
     <meta property="og:image" content="https://fsiaonma.github.io/elpis-mindscape/morning.webp" />
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png" />
     <link rel="icon" type="image/svg+xml" sizes="any" href="./icon.svg" />
     <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
     <link rel="stylesheet" href="./style.css" />
-    <script src="./home.js" defer></script>
+    <script type="module" src="./home.js"></script>
   </head>
   <body>
     <main>
       <section class="hero">
         <header class="wrap">
-          <a class="brand" href="./" aria-label="心屿 Mindscape 首页"
+          <a
+            class="brand"
+            href="./"
+            data-en-href="./?lang=en"
+            aria-label="心屿 Mindscape 首页"
+            data-en-label="Mindscape home"
             ><img src="icon.svg" width="40" height="40" alt="" />心屿<span lang="en">Mindscape</span></a
           >
-          <nav aria-label="官网导航">
-            <a class="about" href="#about">认识心屿</a>
-            <a href="#start">本地运行</a>
-            <a href="demo/">在线体验</a>
+          <nav aria-label="官网导航" data-en-label="Main navigation">
+            <a class="about" href="#about" data-en="About">认识心屿</a>
+            <a href="#start" data-en="Run locally">本地运行</a>
+            <a href="demo/" data-en-href="demo/?lang=en" data-en="Try demo">在线体验</a>
             <a
               class="elpis"
               href="https://fsiaonma.github.io/elpis/"
               target="_blank"
               rel="noopener noreferrer"
               aria-label="Elpis 官网（新标签页）"
-              >Elpis<span> 官网</span> ↗</a
+              data-en-label="Elpis website (opens in a new tab)"
+              >Elpis<span data-en=" site"> 官网</span> ↗</a
             >
-            <a class="github" href="https://github.com/fsiaonma/elpis-mindscape" aria-label="GitHub 项目仓库"
+            <a
+              class="github"
+              href="https://github.com/fsiaonma/elpis-mindscape"
+              aria-label="GitHub 项目仓库"
+              data-en-label="GitHub repository"
               ><svg viewBox="0 0 24 24" aria-hidden="true">
                 <path
                   fill="currentColor"
@@ -45,47 +62,89 @@
                 /></svg
               ><span>GitHub ↗</span></a
             >
+            <button id="language" hidden lang="en" aria-label="Switch to English" data-en-label="切换到中文">
+              <svg
+                width="17"
+                height="17"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.65"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="9.5" />
+                <ellipse cx="12" cy="12" rx="4.3" ry="9.5" />
+                <path d="M2.5 12h19" /></svg
+              ><span data-en="中文">EN</span>
+            </button>
           </nav>
         </header>
         <div class="wrap hero-content">
-          <div class="overline"><i></i>基于 Elpis 构建</div>
+          <div class="overline"><i></i><span data-en="Built with Elpis">基于 Elpis 构建</span></div>
           <h1>
-            心屿 — 青少年的<br /><em
-              >AI 心理支持助手<svg viewBox="0 0 220 18" preserveAspectRatio="none" aria-hidden="true">
+            <span data-en="Mindscape">心屿 — 青少年的</span><br /><em
+              ><span data-en="AI support for teens">AI 心理支持助手</span
+              ><svg viewBox="0 0 220 18" preserveAspectRatio="none" aria-hidden="true">
                 <path d="M2 14Q84 -5 213 10Q224 14 211 13Q105 6 16 17Z" /></svg
             ></em>
           </h1>
           <p>
-            和 AI 聊聊烦恼，或从一份心理问卷开始。<br />
-            心屿根据你愿意分享的回答，陪你梳理情绪。<br />
-            想当面聊聊？你可以按城市查找心理咨询机构。
+            <span class="zh-intro"
+              >和 AI 聊聊烦恼，或从一份心理问卷开始。<br />心屿根据你愿意分享的回答，陪你梳理情绪。<br />想当面聊聊？你可以按城市查找心理咨询机构。</span
+            ><span class="en-intro"
+              >Talk through your feelings with AI or start with a short questionnaire. You choose which
+              answers to share. When you’re ready, find a counselor in your city.</span
+            >
           </p>
           <div class="row">
-            <a class="primary" href="demo/">在线体验 <span>→</span></a
-            ><a class="secondary" href="#start">本地运行 <span>↓</span></a>
+            <a class="primary" href="demo/" data-en-href="demo/?lang=en"
+              ><span data-en="Try demo">在线体验</span> <span>→</span></a
+            ><a class="secondary" href="#start"><span data-en="Run locally">本地运行</span> <span>↓</span></a>
           </div>
         </div>
-        <a class="scroll" href="#about" aria-label="向下了解心屿"
+        <a class="scroll" href="#about" aria-label="向下了解心屿" data-en-label="Explore Mindscape"
           ><svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.6">
             <path d="m6 10 8 8 8-8" /></svg
         ></a>
       </section>
       <section class="wrap explore" id="about">
         <div class="intro">
-          <div class="overline"><i></i>认识心屿</div>
-          <h2>心屿能帮你<br />做些什么？</h2>
+          <div class="overline"><i></i><span data-en="About Mindscape">认识心屿</span></div>
+          <h2>
+            <span data-en="How can">心屿能帮你</span><br /><span data-en="Mindscape help?">做些什么？</span>
+          </h2>
           <div class="features">
-            <button aria-pressed="true" data-art="care"><span>01</span>和 AI 聊心事</button>
-            <p>可以只写几个字，也可以说「我想让你听，先别给建议」。遇到欺凌，心屿会先关心你当下是否安全。</p>
-            <button aria-pressed="false" data-art="invitation"><span>02</span>结合心理问卷继续聊</button>
-            <p>
+            <button aria-pressed="true" data-art="care">
+              <span>01</span><span data-en="Talk things through">和 AI 聊心事</span>
+            </button>
+            <p
+              data-en="Start with just a few words or say, “Please just listen for now.” If you mention bullying, Mindscape checks whether you’re safe."
+            >
+              可以只写几个字，也可以说「我想让你听，先别给建议」。遇到欺凌，心屿会先关心你当下是否安全。
+            </p>
+            <button aria-pressed="false" data-art="invitation">
+              <span>02</span><span data-en="Explore your answers">结合心理问卷继续聊</span>
+            </button>
+            <p
+              data-en="Try the PHQ-9 or GAD-7 if you like. With your permission, Mindscape uses themes from your answers and earlier messages to guide the conversation."
+            >
               按需使用 PHQ-9 或
               GAD-7。开启主动回应后，心屿会结合你愿意分享的作答线索和前面的对话，邀请你继续聊。
             </p>
-            <button aria-pressed="false" data-art="notes-timeline"><span>03</span>用时光笺记下心情</button>
-            <p>挑出想留下的话，加密保存在这台设备上。下次想接着聊时，亲自选择带入哪些片段。</p>
-            <button aria-pressed="false" data-art="places"><span>04</span>找咨询机构，准备面谈</button>
-            <p>
+            <button aria-pressed="false" data-art="notes-timeline">
+              <span>03</span><span data-en="Keep a private journal">用时光笺记下心情</span>
+            </button>
+            <p
+              data-en="Pick the moments you want to remember. Your notes are encrypted on this device. You decide which excerpts to bring into the next conversation."
+            >
+              挑出想留下的话，加密保存在这台设备上。下次想接着聊时，亲自选择带入哪些片段。
+            </p>
+            <button aria-pressed="false" data-art="places">
+              <span>04</span><span data-en="Prepare for a visit">找咨询机构，准备面谈</span>
+            </button>
+            <p
+              data-en="Check the sources behind a suggestion, search by city and type of care, and prepare a note for your appointment. You choose what to share."
+            >
               需要帮助时，查看建议依据，按城市与服务方向查找机构。咨询前可以整理一张沟通单，由你决定分享什么。
             </p>
           </div>
@@ -99,45 +158,63 @@
             loading="lazy"
             alt="心屿应用截图，和 AI 聊心事"
           />
-          <figcaption>心屿界面截图 · 虚构案例</figcaption>
+          <figcaption data-en="Chinese app preview · Fictional example">心屿界面截图 · 虚构案例</figcaption>
         </figure>
       </section>
       <section class="run" id="start">
         <div class="wrap">
           <div>
-            <div class="overline"><i></i>本地运行</div>
-            <h2>在自己的电脑上<br />打开完整心屿。</h2>
+            <div class="overline"><i></i><span data-en="Run locally">本地运行</span></div>
+            <h2>
+              <span data-en="Run the full app">在自己的电脑上</span><br /><span data-en="on your computer"
+                >打开完整心屿。</span
+              >
+            </h2>
             <p>
-              准备 Node.js 22.12 或更高版本、npm 和 Git。首次下载两份本机模型约需 3.4 GB 流量。启动后访问
-              <code>http://localhost:8043/</code>。
+              <span
+                data-en="The full app is in Chinese. Install Node.js 22.12 or later, npm and Git. The two local models require about 3.4 GB to download. Once the app starts, open"
+                >准备 Node.js 22.12 或更高版本、npm 和 Git。首次下载两份本机模型约需 3.4 GB
+                流量。启动后访问</span
+              >
+              <code>http://localhost:8043/</code><span data-en=".">。</span>
             </p>
             <a
               class="link"
+              data-en-href="https://github.com/fsiaonma/elpis-mindscape/blob/main/README.md#run-locally"
               href="https://github.com/fsiaonma/elpis-mindscape/blob/main/README.zh-CN.md#本地开发"
+              data-en="Full setup guide ↗"
               >查看完整配置说明 ↗</a
             >
           </div>
           <div class="commands">
-            <div><span>终端 · macOS / Linux</span><button id="copy" aria-live="polite">复制命令</button></div>
+            <div>
+              <span data-en="macOS / Linux">终端 · macOS / Linux</span
+              ><button id="copy" aria-live="polite" data-en="Copy">复制命令</button>
+            </div>
             <pre tabindex="0"><code>git clone https://github.com/fsiaonma/elpis-mindscape.git
 cd elpis-mindscape
 npm ci
 npm run model:install
 npm run dev</code></pre>
-            <p>默认在本机运行，云端深聊需单独配置并授权。</p>
+            <p data-en="Runs locally by default. Cloud chat requires separate setup and consent.">
+              默认在本机运行，云端深聊需单独配置并授权。
+            </p>
           </div>
         </div>
       </section>
     </main>
     <footer class="wrap">
       <div>
-        <a class="brand" href="./"
+        <a class="brand" href="./" data-en-href="./?lang=en"
           ><img src="icon.svg" width="30" height="30" alt="" />心屿<span lang="en">Mindscape</span></a
         >
-        <a href="demo/">在线体验</a><a href="https://github.com/fsiaonma/elpis-mindscape">GitHub ↗</a
+        <a href="demo/" data-en-href="demo/?lang=en" data-en="Try demo">在线体验</a
+        ><a href="https://github.com/fsiaonma/elpis-mindscape">GitHub ↗</a
         ><a href="https://fsiaonma.github.io/elpis/">Powered by Elpis ↗</a>
       </div>
-      <p>
+      <p
+        data-en="Mindscape is for exploration and research. It cannot diagnose, treat or provide emergency assistance. In immediate danger, contact local emergency services or a trusted adult nearby."
+      >
         心屿目前用于体验与研究，不能提供诊断、治疗或紧急救援。如有即时危险，请立即联系当地紧急服务或身边能保护你的大人。
       </p>
     </footer>

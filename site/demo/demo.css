@@ -382,3 +382,20 @@ article[role='alert'] {
     margin-top: 12px;
   }
 }
+html:lang(en) .answer {
+  line-height: 1.55;
+}
+html:lang(en) .story p {
+  line-height: 1.55;
+}
+html:lang(en) .story h1 {
+  line-height: 1.1;
+}
+@media (max-width: 360px) {
+  header.wrap {
+    width: 95%;
+  }
+  header nav {
+    gap: 2vw;
+  }
+}

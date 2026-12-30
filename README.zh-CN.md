@@ -29,6 +29,8 @@
 
 ## 官网与在线体验
 
+官网和在线体验默认显示中文。点击右上角的「EN」或「中文」即可切换语言，当前对话、草稿和沟通单勾选会保留。也可以直接分享[英文官网](https://fsiaonma.github.io/elpis-mindscape/?lang=en)或[英文体验](https://fsiaonma.github.io/elpis-mindscape/demo/?lang=en)。本地完整应用仍为中文。
+
 GitHub Pages 用虚构案例展示七步交互，可以选择倾诉或拟一段开场白，查看问卷反馈、建议出处、匹配机构，勾选愿意放进沟通单的内容。可以替小禾打字或点建议句，按 Enter 发送，Shift + Enter 换行。示例通过浏览器内的规则选择预写回复，只在当前页面保留对话，刷新或点「重新开始」清空。请用虚构文字。示例不调用模型、不提交预约。真实模型在本机运行的完整应用中启用。
 
 官网源码在 `site/`。执行 `npm run build:pages` 即可生成静态目录 `dist/pages/`，使用 Node.js 22.13+ 即可单独构建，22.12 需要先执行 `npm ci`。安装项目依赖和 Chrome 后可用 `npm run verify:pages` 验证本机预览，用 `node scripts/pages-browser.cjs --live` 检查已发布页面。GitHub Actions 只发布静态文件清单。仓库设置中的 Pages 来源为 GitHub Actions。

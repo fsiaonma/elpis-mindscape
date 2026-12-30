@@ -12,9 +12,9 @@ Mindscape is a Chinese-language app for teens aged 13–17 to talk through diffi
 
 ## Try the browser demo
 
-[The drawing after school](https://fsiaonma.github.io/elpis-mindscape/demo/) follows Xiaohe, a fictional 15-year-old whose classmates put a drawing on the blackboard and laughed. You can type in Chinese or follow the suggested replies. Try these two messages in order.
+[The drawing after school](https://fsiaonma.github.io/elpis-mindscape/demo/) follows Xiaohe, a fictional 15-year-old whose classmates put a drawing on the blackboard and laughed. The site and demo open in Chinese. Select **EN** at the top right or open the [English demo](https://fsiaonma.github.io/elpis-mindscape/demo/?lang=en). You can type in either language or follow the suggested replies. Switching languages keeps your place and leaves your own words unchanged. Try these two messages in order.
 
-| Message to send | Meaning |
+| Chinese | English |
 | --- | --- |
 | 我现在安全了，但有些委屈。 | I'm safe now, but I still feel hurt. |
 | 我想跟老师说，又怕说不好。 | I want to tell my teacher, but I don't know how to put it. |
