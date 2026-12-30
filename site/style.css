@@ -592,3 +592,35 @@ footer p {
     font-size: clamp(37px, 5.9svh, 45px);
   }
 }
+nav .elpis {
+  white-space: nowrap;
+  color: var(--green);
+}
+@media (max-width: 760px) {
+  nav .elpis span {
+    display: none;
+  }
+  nav {
+    gap: clamp(10px, 3.8vw, 17px);
+    font-size: clamp(12px, 3.55vw, 14px);
+  }
+}
+@media (max-width: 354px) {
+  nav {
+    gap: 9px;
+  }
+  .brand {
+    gap: 5px;
+    font-size: 21px;
+  }
+  .brand img {
+    width: 28px;
+    height: 28px;
+  }
+  .github {
+    padding: 0;
+  }
+  .github svg {
+    width: 19px;
+  }
+}

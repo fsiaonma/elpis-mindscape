@@ -12,19 +12,33 @@
     <link rel="apple-touch-icon" href="../apple-touch-icon.png" />
     <link rel="stylesheet" href="../style.css" />
     <link rel="stylesheet" href="./demo.css" />
-    <script defer src="./demo.js"></script>
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'"
+    />
+    <script type="module" src="./demo.js"></script>
   </head>
   <body>
     <header class="wrap">
       <a class="brand" href="../"><img src="../icon.svg" width="38" height="38" alt="" />心屿</a>
-      <nav aria-label="示例导航"><a href="../">返回官网</a><a href="../#start">本地运行 ↗</a></nav>
+      <nav aria-label="示例导航">
+        <a href="../">返回官网</a><a href="../#start">本地运行</a
+        ><a
+          class="elpis"
+          href="https://fsiaonma.github.io/elpis/"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Elpis 官网（新标签页）"
+          >Elpis<span> 官网</span> ↗</a
+        >
+      </nav>
     </header>
     <main class="wrap">
       <div class="story">
         <div class="overline"><i></i> 使用示例</div>
         <h1>放学后的那幅画</h1>
         <p>小禾，15 岁。午休时，有人把画本里的画贴到了黑板上，几个同学围着笑。</p>
-        <p class="notice">虚构情境 · 预写对话 · 无需填写个人信息</p>
+        <p class="notice">虚构案例 · 浏览器内规则演示 · 不调用大模型</p>
       </div>
       <section aria-label="互动演示">
         <div class="progress">
@@ -32,8 +46,41 @@
           ><button id="reset">重新开始</button>
         </div>
         <div id="track" aria-hidden="true"></div>
-        <div id="stage" aria-live="polite" aria-atomic="true"></div>
-        <div id="actions"></div>
+        <div id="stage">
+          <h2 id="title"></h2>
+          <div id="history" role="log" aria-label="示例对话记录" tabindex="0" aria-relevant="additions"></div>
+        </div>
+        <div id="actions" aria-label="跟随示例"></div>
+        <form id="composer" hidden autocomplete="off">
+          <div class="write">
+            <textarea
+              rows="1"
+              maxlength="360"
+              aria-label="给心屿写消息"
+              placeholder="替小禾写一句，慢慢说…"
+              aria-describedby="privacy"
+              spellcheck="false"
+              autocapitalize="off"
+              autocorrect="off"
+            ></textarea>
+            <button id="send" type="submit" disabled aria-label="发送消息">
+              <svg
+                viewBox="0 0 24 24"
+                width="23"
+                height="23"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 20V4M5 11l7-7 7 7" />
+              </svg>
+            </button>
+          </div>
+          <small id="privacy">仅在当前页面处理 · 请勿输入真实姓名、学校或联系方式</small>
+        </form>
         <noscript
           >请开启 JavaScript 体验互动示例，或阅读<a
             class="link"

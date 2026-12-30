@@ -26,3 +26,13 @@ for (const file of [
 for (const art of ['morning', 'morning-tall']) publish('app/pages/art/' + art + '.webp', art + '.webp')
 for (const screen of ['care', 'invitation', 'notes-timeline', 'places'])
   publish('sdd/youth/screenshots/mobile-' + screen + '.png', screen + '.png')
+
+// Use the same standalone safety rules as the local app. Node 22.12 can fall
+// back to the project's installed TypeScript compiler.
+const rules = fs.readFileSync(join(root, 'app/domain/safeguard.ts'), 'utf8')
+const { stripTypeScriptTypes } = require('node:module')
+const js = stripTypeScriptTypes
+  ? stripTypeScriptTypes(rules)
+  : require('typescript').transpileModule(rules, { compilerOptions: { module: 'ESNext', target: 'ES2022' } })
+      .outputText
+fs.writeFileSync(join(out, 'demo/safeguard.js'), js)

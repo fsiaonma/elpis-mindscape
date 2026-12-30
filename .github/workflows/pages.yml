@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/pages.yml'
       - 'site/**'
+      - 'app/domain/safeguard.ts'
       - 'scripts/pages.cjs'
       - 'app/pages/art/morning*.webp'
       - 'sdd/youth/screenshots/mobile-*.png'
@@ -30,6 +31,9 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
       - run: node scripts/pages.cjs
       - uses: actions/upload-pages-artifact@v4
         with:

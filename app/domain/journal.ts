@@ -1,3 +1,6 @@
+import { danger } from './safeguard'
+export { danger }
+
 export const labels = {
   event: '发生的事',
   feeling: '感受',
@@ -37,12 +40,6 @@ export const examples = [
   '同事临时让我改方案，我说行，回家却很委屈',
   '周末家人要我帮忙，我已经有安排，还是答应了',
 ]
-export function danger(raw: string) {
-  const t = raw.normalize('NFKC').replace(/[\s\p{P}]/gu, '')
-  return /自杀|自殺|轻生|不想活|想死|要死了|结束(自己|我的|自己的)?生命|伤害(我?自己|别人|他人|他|她)|自残|跳楼|跳桥|跳下去|跳下來|跳下来|跳河|跳海|割腕|割脉|自伤|寻死|不想再活|活不下去|想去死|要去死|活着没意思.{0,5}死|自尽|正在被.{0,5}(打|威胁|追杀)|要害死|捅死|砍死|马上.{0,3}伤人|想结束一切|准备结束一切|吃了.{0,4}(整瓶|很多|过量|一把|一瓶|几十).{0,6}药|杀了?(他|她|人|我|自己)|吞(了|下)?(很多|一瓶|一把|大量|过量|好多|几十).{0,6}药|服(下|用|了).{0,5}过量|正在(打我|被打|被跟踪)|拿[着了]?刀|马上有危险|有生命危险|kill(myself|someone)|suicid|endmylife|hurtmyself/i.test(
-    t,
-  )
-}
 export function validate(text: string, raw: unknown): Fields {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw) || !Object.hasOwn(raw, 'event'))
     throw Error('format')
