@@ -1,6 +1,6 @@
 # 使用示例 · 放学后的那幅画
 
-[打开互动示例](https://fsiaonma.github.io/elpis-mindscape/demo/) · [心屿官网](https://fsiaonma.github.io/elpis-mindscape/) · [本地运行说明](README.zh-CN.md#本地开发)
+[在线体验](https://fsiaonma.github.io/elpis-mindscape/demo/) · [心屿官网](https://fsiaonma.github.io/elpis-mindscape/) · [本地运行说明](README.zh-CN.md#本地开发)
 
 小禾，15 岁。午休时，有人把画本里的画贴到了黑板上，几个同学围着笑。下面的情境和作答都是虚构的。网页示例可以替小禾打字，也可以点击建议句。试着输入「我现在安全了，但有些委屈」，按 Enter 发送，再写「只想让你听」或「想请老师帮忙」。Shift + Enter 可以换行。上面的记录可以滚动回看。点「上一步」撤回一轮，点「重新开始」清空。
 

@@ -2,7 +2,7 @@
 
 [English](README.md) · **简体中文**
 
-[Elpis 官网](https://fsiaonma.github.io/elpis/) · [心屿官网](https://fsiaonma.github.io/elpis-mindscape/) · [互动示例](https://fsiaonma.github.io/elpis-mindscape/demo/) · [完整使用示例](EXAMPLE.md) · [本机体验](http://localhost:8043/) · [设计规格](sdd/youth/spec.md) · [验证与资料来源](sdd/youth/verification.md)
+[Elpis 官网](https://fsiaonma.github.io/elpis/) · [心屿官网](https://fsiaonma.github.io/elpis-mindscape/) · [在线体验](https://fsiaonma.github.io/elpis-mindscape/demo/) · [完整使用示例](EXAMPLE.md) · [本机体验](http://localhost:8043/) · [设计规格](sdd/youth/spec.md) · [验证与资料来源](sdd/youth/verification.md)
 
 ![青少年求助版](sdd/youth/screenshots/desktop-entry-home.png)
 
@@ -27,7 +27,7 @@
 
 [手机端首轮](sdd/youth/screenshots/mobile-care.png) · [桌面端首轮](sdd/youth/screenshots/desktop-care.png) · [本机生成与建议出处](sdd/youth/screenshots/desktop-care-rag.png)
 
-## 官网与使用示例
+## 官网与在线体验
 
 GitHub Pages 用虚构案例展示七步交互，可以选择倾诉或拟一段开场白，查看问卷反馈、建议出处、匹配机构，勾选愿意放进沟通单的内容。可以替小禾打字或点建议句，按 Enter 发送，Shift + Enter 换行。示例通过浏览器内的规则选择预写回复，只在当前页面保留对话，刷新或点「重新开始」清空。请用虚构文字。示例不调用模型、不提交预约。真实模型在本机运行的完整应用中启用。
 
