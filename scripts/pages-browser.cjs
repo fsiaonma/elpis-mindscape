@@ -54,7 +54,12 @@ async function test(browser, base, width, height) {
       await p.screenshot({ path: '.test-run/' + (live ? 'public-' : 'local-') + width + '-' + id + '.png' })
   }
   await p.goto(base)
-  await p.getByText('有些心事，', { exact: false }).first().waitFor()
+  const brand = await p.locator('header .brand').innerText()
+  assert.match(brand, /心屿/)
+  if (!phone) assert.match(brand, /Mindscape/)
+  const headline = await p.getByRole('heading', { level: 1 }).innerText()
+  assert.match(headline.replace(/\s/g, ''), /心屿.*青少年.*AI心理支持/)
+  assert.match(await p.locator('.hero-content p').innerText(), /心理问卷.*梳理情绪.*咨询机构/s)
   assert.ok(await p.locator('link[href$="icon.svg"]').count())
   const icon = await p.request.get(base + 'icon.svg')
   assert.ok(icon.ok())

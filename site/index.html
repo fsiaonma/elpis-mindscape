@@ -5,12 +5,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#faf7ee" />
     <meta name="referrer" content="no-referrer" />
-    <title>心屿 · Elpis Mindscape — 青少年 AI 心理支持</title>
+    <title>心屿 Mindscape — 青少年的 AI 心理支持助手</title>
     <meta
       name="description"
-      content="从一句想说的话开始，和心屿一起梳理心情、了解问卷结果，找到适合的求助方式。体验一段虚构对话，或在自己的电脑上运行。"
+      content="心屿通过 AI 对话和可选的心理问卷，陪青少年梳理情绪、按城市查找心理咨询机构，准备第一次咨询。在线体验虚构案例，或在本地运行完整应用。"
     />
-    <meta property="og:title" content="心屿 · 有些心事，可以慢慢说。" />
+    <meta property="og:title" content="心屿 Mindscape — 青少年的 AI 心理支持助手" />
     <meta property="og:image" content="https://fsiaonma.github.io/elpis-mindscape/morning.webp" />
     <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png" />
     <link rel="icon" type="image/svg+xml" sizes="any" href="./icon.svg" />
@@ -22,8 +22,8 @@
     <main>
       <section class="hero">
         <header class="wrap">
-          <a class="brand" href="./" aria-label="心屿首页"
-            ><img src="icon.svg" width="40" height="40" alt="" />心屿</a
+          <a class="brand" href="./" aria-label="心屿 Mindscape 首页"
+            ><img src="icon.svg" width="40" height="40" alt="" />心屿<span lang="en">Mindscape</span></a
           >
           <nav aria-label="官网导航">
             <a class="about" href="#about">认识心屿</a>
@@ -48,17 +48,17 @@
           </nav>
         </header>
         <div class="wrap hero-content">
-          <div class="overline"><i></i>Elpis Mindscape</div>
+          <div class="overline"><i></i>基于 Elpis 构建</div>
           <h1>
-            有些心事，<br />可以<em
-              >慢慢说<svg viewBox="0 0 220 18" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M2 14Q84 -5 213 10Q224 14 211 13Q105 6 16 17Z" /></svg></em
-            >。
+            心屿 — 青少年的<br /><em
+              >AI 心理支持助手<svg viewBox="0 0 220 18" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M2 14Q84 -5 213 10Q224 14 211 13Q105 6 16 17Z" /></svg
+            ></em>
           </h1>
           <p>
-            心屿是一款为青少年设计的 AI 心理支持应用。<br
-              class="wide"
-            />从一句话开始，聊聊感受，找到愿意求助的人。
+            和 AI 聊聊烦恼，或从一份心理问卷开始。<br />
+            心屿根据你愿意分享的回答，陪你梳理情绪。<br />
+            想当面聊聊？你可以按城市查找心理咨询机构。
           </p>
           <div class="row">
             <a class="primary" href="demo/">在线体验 <span>→</span></a
@@ -73,18 +73,18 @@
       <section class="wrap explore" id="about">
         <div class="intro">
           <div class="overline"><i></i>认识心屿</div>
-          <h2>按自己的节奏，<br />靠近想说的事。</h2>
+          <h2>心屿能帮你<br />做些什么？</h2>
           <div class="features">
-            <button aria-pressed="true" data-art="care"><span>01</span>先听你说</button>
+            <button aria-pressed="true" data-art="care"><span>01</span>和 AI 聊心事</button>
             <p>可以只写几个字，也可以说「我想让你听，先别给建议」。遇到欺凌，心屿会先关心你当下是否安全。</p>
-            <button aria-pressed="false" data-art="invitation"><span>02</span>从问卷聊起</button>
+            <button aria-pressed="false" data-art="invitation"><span>02</span>结合心理问卷继续聊</button>
             <p>
               按需使用 PHQ-9 或
               GAD-7。开启主动回应后，心屿会结合你愿意分享的作答线索和前面的对话，邀请你继续聊。
             </p>
-            <button aria-pressed="false" data-art="notes-timeline"><span>03</span>留一张时光笺</button>
+            <button aria-pressed="false" data-art="notes-timeline"><span>03</span>用时光笺记下心情</button>
             <p>挑出想留下的话，加密保存在这台设备上。下次想接着聊时，亲自选择带入哪些片段。</p>
-            <button aria-pressed="false" data-art="places"><span>04</span>找到现实中的支持</button>
+            <button aria-pressed="false" data-art="places"><span>04</span>找咨询机构，准备面谈</button>
             <p>
               需要帮助时，查看建议依据，按城市与服务方向查找机构。咨询前可以整理一张沟通单，由你决定分享什么。
             </p>
@@ -97,7 +97,7 @@
             width="390"
             height="844"
             loading="lazy"
-            alt="心屿应用截图，先听你说"
+            alt="心屿应用截图，和 AI 聊心事"
           />
           <figcaption>心屿界面截图 · 虚构案例</figcaption>
         </figure>
@@ -131,7 +131,9 @@ npm run dev</code></pre>
     </main>
     <footer class="wrap">
       <div>
-        <a class="brand" href="./"><img src="icon.svg" width="30" height="30" alt="" />心屿</a>
+        <a class="brand" href="./"
+          ><img src="icon.svg" width="30" height="30" alt="" />心屿<span lang="en">Mindscape</span></a
+        >
         <a href="demo/">在线体验</a><a href="https://github.com/fsiaonma/elpis-mindscape">GitHub ↗</a
         ><a href="https://fsiaonma.github.io/elpis/">Powered by Elpis ↗</a>
       </div>
